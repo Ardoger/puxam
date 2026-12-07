@@ -97,7 +97,7 @@ void main() {
 
     testWidgets('el encabezado muestra 0 cuando esta vacio', (tester) async {
       await _montar(tester, EntradaNumerica.cantidad);
-      expect(find.text('0'), findsNWidgets(2));
+      expect(find.text('Monedas: 0', findRichText: true), findsOneWidget);
     });
 
     testWidgets('X borra todo y no hay punto ni barra', (tester) async {

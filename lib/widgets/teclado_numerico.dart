@@ -5,6 +5,12 @@ import '../theme/medidas.dart';
 import '../theme/tipografia.dart';
 import '../utils/entrada_numerica.dart';
 
+final TextStyle _estiloEtiqueta = Tipografia.estilo(
+  EscalaTexto.sm,
+  peso: FontWeight.w700,
+  color: ColoresTeclado.texto,
+);
+
 class TecladoNumerico extends StatelessWidget {
   const TecladoNumerico({
     super.key,
@@ -53,55 +59,69 @@ class TecladoNumerico extends StatelessWidget {
                 valor: valor.isEmpty ? '0' : valor,
                 onListo: onListo,
               ),
-              GridView(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(1),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 1,
-                  crossAxisSpacing: 1,
-                  mainAxisExtent: 56,
+              ColoredBox(
+                color: ColoresTeclado.barra,
+                child: GridView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(1),
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 1,
+                    crossAxisSpacing: 1,
+                    mainAxisExtent: 56,
+                  ),
+                  children: [
+                    for (final d in _digitos)
+                      _Tecla(
+                        clave: 'tecla-$d',
+                        etiqueta: 'Tecla $d',
+                        onTap: () => _presionar(d),
+                        child: Text(d),
+                      ),
+                    _Tecla(
+                      clave: 'tecla-borrar',
+                      etiqueta: 'Borrar dígito',
+                      onTap: () =>
+                          _presionar(EntradaNumerica.teclaBorrarDigito),
+                      child: const Icon(Icons.backspace_outlined),
+                    ),
+                    _Tecla(
+                      clave: 'tecla-0',
+                      etiqueta: 'Tecla 0',
+                      onTap: () => _presionar('0'),
+                      child: const Text('0'),
+                    ),
+                    if (esImporte)
+                      _Tecla(
+                        clave: 'tecla-punto',
+                        etiqueta: 'Punto decimal',
+                        onTap: () => _presionar(EntradaNumerica.teclaPunto),
+                        child: const Text('.'),
+                      )
+                    else
+                      _Tecla(
+                        clave: 'tecla-limpiar',
+                        etiqueta: 'Borrar todo el campo',
+                        onTap: () =>
+                            _presionar(EntradaNumerica.teclaBorrarTodo),
+                        child: const Text('X'),
+                      ),
+                  ],
                 ),
-                children: [
-                  for (final d in _digitos)
-                    _Tecla(
-                      clave: 'tecla-$d',
-                      etiqueta: 'Tecla $d',
-                      onTap: () => _presionar(d),
-                      child: Text(d),
-                    ),
-                  _Tecla(
-                    clave: 'tecla-borrar',
-                    etiqueta: 'Borrar dígito',
-                    onTap: () => _presionar(EntradaNumerica.teclaBorrarDigito),
-                    child: const Icon(Icons.backspace_outlined),
-                  ),
-                  _Tecla(
-                    clave: 'tecla-0',
-                    etiqueta: 'Tecla 0',
-                    onTap: () => _presionar('0'),
-                    child: const Text('0'),
-                  ),
-                  if (esImporte)
-                    _Tecla(
-                      clave: 'tecla-punto',
-                      etiqueta: 'Punto decimal',
-                      onTap: () => _presionar(EntradaNumerica.teclaPunto),
-                      child: const Text('.'),
-                    )
-                  else
-                    _Tecla(
-                      clave: 'tecla-limpiar',
-                      etiqueta: 'Borrar todo el campo',
-                      onTap: () => _presionar(EntradaNumerica.teclaBorrarTodo),
-                      child: const Text('X'),
-                    ),
-                ],
               ),
               if (esImporte)
-                _BarraBorrarTodo(
+                _BotonTeclado(
+                  clave: 'teclado-borrar-todo',
+                  etiqueta: 'Borrar todo el campo (X)',
+                  color: ColoresTeclado.barra,
+                  alto: Toques.minimo,
                   onTap: () => _presionar(EntradaNumerica.teclaBorrarTodo),
+                  child: Text(
+                    'Borrar todo el campo (X)',
+                    style: _estiloEtiqueta,
+                  ),
                 ),
             ],
           ),
@@ -160,40 +180,17 @@ class _Encabezado extends StatelessWidget {
               ),
             ),
           ),
-          Semantics(
-            button: true,
-            label: 'Listo',
-            excludeSemantics: true,
+          _BotonTeclado(
+            clave: 'teclado-listo',
+            etiqueta: 'Listo',
+            color: ColoresTeclado.texto.withValues(alpha: 0.2),
+            alto: Toques.minimo,
+            ancho: Toques.minimo,
+            radio: Radios.circularMd,
             onTap: onListo,
-            child: Material(
-              color: ColoresTeclado.texto.withValues(alpha: 0.2),
-              borderRadius: Radios.circularMd,
-              child: InkWell(
-                key: const Key('teclado-listo'),
-                borderRadius: Radios.circularMd,
-                onTap: onListo,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: Toques.minimo,
-                    minHeight: Toques.minimo,
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Espacios.md,
-                      ),
-                      child: Text(
-                        'Listo',
-                        style: Tipografia.estilo(
-                          EscalaTexto.sm,
-                          peso: FontWeight.w700,
-                          color: ColoresTeclado.texto,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espacios.md),
+              child: Text('Listo', style: _estiloEtiqueta),
             ),
           ),
         ],
@@ -217,64 +214,64 @@ class _Tecla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: etiqueta,
-      excludeSemantics: true,
+    return _BotonTeclado(
+      clave: clave,
+      etiqueta: etiqueta,
+      color: ColoresTeclado.tecla,
       onTap: onTap,
-      child: Material(
-        color: ColoresTeclado.tecla,
-        child: InkWell(
-          key: Key(clave),
-          onTap: onTap,
-          child: Center(
-            child: DefaultTextStyle(
-              style: Tipografia.cifras(
-                EscalaTexto.x2l,
-                peso: FontWeight.w700,
-                color: ColoresTeclado.texto,
-              ),
-              child: IconTheme(
-                data: const IconThemeData(color: ColoresTeclado.texto),
-                child: child,
-              ),
-            ),
-          ),
+      child: DefaultTextStyle(
+        style: Tipografia.cifras(
+          EscalaTexto.x2l,
+          peso: FontWeight.w700,
+          color: ColoresTeclado.texto,
+        ),
+        child: IconTheme(
+          data: const IconThemeData(color: ColoresTeclado.texto),
+          child: child,
         ),
       ),
     );
   }
 }
 
-class _BarraBorrarTodo extends StatelessWidget {
-  const _BarraBorrarTodo({required this.onTap});
+class _BotonTeclado extends StatelessWidget {
+  const _BotonTeclado({
+    required this.clave,
+    required this.etiqueta,
+    required this.color,
+    required this.onTap,
+    required this.child,
+    this.alto = 0,
+    this.ancho = 0,
+    this.radio,
+  });
 
+  final String clave;
+  final String etiqueta;
+  final Color color;
   final VoidCallback onTap;
+  final Widget child;
+  final double alto;
+  final double ancho;
+  final BorderRadius? radio;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Borrar todo el campo (X)',
+      label: etiqueta,
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: ColoresTeclado.barra,
+        color: color,
+        borderRadius: radio,
         child: InkWell(
-          key: const Key('teclado-borrar-todo'),
+          key: Key(clave),
+          borderRadius: radio,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Toques.minimo),
-            child: Center(
-              child: Text(
-                'Borrar todo el campo (X)',
-                style: Tipografia.estilo(
-                  EscalaTexto.sm,
-                  peso: FontWeight.w700,
-                  color: ColoresTeclado.texto,
-                ),
-              ),
-            ),
+            constraints: BoxConstraints(minHeight: alto, minWidth: ancho),
+            child: Center(child: child),
           ),
         ),
       ),
