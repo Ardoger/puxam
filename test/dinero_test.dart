@@ -27,6 +27,7 @@ void main() {
     });
 
     test('agrupa en los limites de millares', () {
+      expect(Dinero.formatear(999), r'$9.99');
       expect(Dinero.formatear(99900), r'$999.00');
       expect(Dinero.formatear(99999), r'$999.99');
       expect(Dinero.formatear(100000), r'$1,000.00');
