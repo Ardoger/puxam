@@ -90,55 +90,57 @@ class TecladoNumerico extends StatelessWidget {
                   altoBoton: altoBoton,
                   margenVertical: margenEncabezado,
                 ),
-                ColoredBox(
-                  color: ColoresTeclado.barra,
-                  child: GridView(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(_espaciadoTeclas),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: _espaciadoTeclas,
-                      crossAxisSpacing: _espaciadoTeclas,
-                      mainAxisExtent: altoTecla,
-                    ),
-                    children: [
-                      for (final d in _digitos)
-                        _Tecla(
-                          clave: 'tecla-$d',
-                          etiqueta: 'Tecla $d',
-                          onTap: () => _presionar(d),
-                          child: Text(d),
-                        ),
-                      _Tecla(
-                        clave: 'tecla-borrar',
-                        etiqueta: 'Borrar dígito',
-                        onTap: () =>
-                            _presionar(EntradaNumerica.teclaBorrarDigito),
-                        child: const Icon(Icons.backspace_outlined),
+                Flexible(
+                  child: ColoredBox(
+                    color: ColoresTeclado.barra,
+                    child: GridView(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(_espaciadoTeclas),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: _espaciadoTeclas,
+                        crossAxisSpacing: _espaciadoTeclas,
+                        mainAxisExtent: altoTecla,
                       ),
-                      _Tecla(
-                        clave: 'tecla-0',
-                        etiqueta: 'Tecla 0',
-                        onTap: () => _presionar('0'),
-                        child: const Text('0'),
-                      ),
-                      if (esImporte)
+                      children: [
+                        for (final d in _digitos)
+                          _Tecla(
+                            clave: 'tecla-$d',
+                            etiqueta: 'Tecla $d',
+                            onTap: () => _presionar(d),
+                            child: Text(d),
+                          ),
                         _Tecla(
-                          clave: 'tecla-punto',
-                          etiqueta: 'Punto decimal',
-                          onTap: () => _presionar(EntradaNumerica.teclaPunto),
-                          child: const Text('.'),
-                        )
-                      else
-                        _Tecla(
-                          clave: 'tecla-limpiar',
-                          etiqueta: 'Borrar todo el campo',
+                          clave: 'tecla-borrar',
+                          etiqueta: 'Borrar dígito',
                           onTap: () =>
-                              _presionar(EntradaNumerica.teclaBorrarTodo),
-                          child: const Text('X'),
+                              _presionar(EntradaNumerica.teclaBorrarDigito),
+                          child: const Icon(Icons.backspace_outlined),
                         ),
-                    ],
+                        _Tecla(
+                          clave: 'tecla-0',
+                          etiqueta: 'Tecla 0',
+                          onTap: () => _presionar('0'),
+                          child: const Text('0'),
+                        ),
+                        if (esImporte)
+                          _Tecla(
+                            clave: 'tecla-punto',
+                            etiqueta: 'Punto decimal',
+                            onTap: () => _presionar(EntradaNumerica.teclaPunto),
+                            child: const Text('.'),
+                          )
+                        else
+                          _Tecla(
+                            clave: 'tecla-limpiar',
+                            etiqueta: 'Borrar todo el campo',
+                            onTap: () =>
+                                _presionar(EntradaNumerica.teclaBorrarTodo),
+                            child: const Text('X'),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 if (esImporte)
