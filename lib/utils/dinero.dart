@@ -15,6 +15,9 @@ class Dinero {
         : '$signo\$$enteros';
   }
 
+  static String formatearDenominacion(int centavos) =>
+      formatear(centavos, conDecimales: centavos % 100 != 0);
+
   static int? aCentavos(String texto) {
     final limpio = texto.replaceAll(RegExp(r'[\s,$]'), '');
     if (limpio.isEmpty || limpio == '.' || !_entrada.hasMatch(limpio)) {

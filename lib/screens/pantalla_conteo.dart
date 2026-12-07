@@ -51,7 +51,7 @@ class _VistaConteoState extends State<_VistaConteo> {
 
   String _tituloTeclado(CampoFoco campo) {
     final centavos = campo.denominacion ?? 0;
-    final valor = Dinero.formatear(centavos, conDecimales: centavos % 100 != 0);
+    final valor = Dinero.formatearDenominacion(centavos);
     return switch (campo.tipo) {
       TipoCampo.billete => 'Billetes de $valor',
       TipoCampo.moneda => 'Monedas de $valor',
@@ -128,26 +128,49 @@ class _VistaConteoState extends State<_VistaConteo> {
             ),
           ),
         ),
-        BotonAccion(
-          etiqueta: _ayudaVisible ? 'Ocultar ayuda' : 'Mostrar ayuda',
+        _botonTexto(
+          texto: _ayudaVisible ? 'Ocultar ayuda' : 'Mostrar ayuda',
           color: colores.acentoOscuro,
-          alto: Toques.minimo,
-          radio: Radios.circularMd,
+          colorTexto: ColoresTeclado.texto,
+          estilo: EscalaTexto.sm,
+          peso: FontWeight.w600,
           onTap: () => setState(() => _ayudaVisible = !_ayudaVisible),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacios.md),
-            child: Text(
-              _ayudaVisible ? 'Ocultar ayuda' : 'Mostrar ayuda',
-              style: Tipografia.estilo(
-                EscalaTexto.sm,
-                peso: FontWeight.w600,
-                color: ColoresTeclado.texto,
-              ),
-            ),
-          ),
+          relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
         ),
       ],
     );
+  }
+
+  Widget _botonTexto({
+    required String texto,
+    required Color color,
+    required Color colorTexto,
+    required EscalaTexto estilo,
+    required FontWeight peso,
+    required VoidCallback onTap,
+    BorderSide? borde,
+    EdgeInsets relleno = EdgeInsets.zero,
+  }) {
+    return BotonAccion(
+      etiqueta: texto,
+      color: color,
+      alto: Toques.minimo,
+      radio: Radios.circularMd,
+      borde: borde,
+      onTap: onTap,
+      child: Padding(
+        padding: relleno,
+        child: Text(
+          texto,
+          style: Tipografia.estilo(estilo, peso: peso, color: colorTexto),
+        ),
+      ),
+    );
+  }
+
+  void _enfocar(ConteoEstado estado, CampoFoco campo) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    estado.enfocar(campo);
   }
 
   Widget _ayuda(PuxamColores colores) {
@@ -184,17 +207,20 @@ class _VistaConteoState extends State<_VistaConteo> {
   List<Widget> _billetes(ConteoEstado estado) {
     return [
       for (final billete in Denominacion.billetes)
-        FilaDenominacion(
-          denominacion: billete,
-          cantidad: estado.cantidadBillete(billete.centavos),
-          enFoco: estado.foco ==
-              CampoFoco(TipoCampo.billete, billete.centavos),
-          onTapCampo: () => estado
-              .enfocar(CampoFoco(TipoCampo.billete, billete.centavos)),
-          onCambioCantidad: (cantidad) =>
-              estado.fijarBillete(billete.centavos, cantidad),
-        ),
+        _filaBillete(estado, billete),
     ];
+  }
+
+  Widget _filaBillete(ConteoEstado estado, Denominacion billete) {
+    final campo = CampoFoco(TipoCampo.billete, billete.centavos);
+    return FilaDenominacion(
+      denominacion: billete,
+      cantidad: estado.cantidadBillete(billete.centavos),
+      enFoco: estado.foco == campo,
+      onTapCampo: () => _enfocar(estado, campo),
+      onCambioCantidad: (cantidad) =>
+          estado.fijarBillete(billete.centavos, cantidad),
+    );
   }
 
   Widget _monedas(ConteoEstado estado) {
@@ -207,11 +233,12 @@ class _VistaConteoState extends State<_VistaConteo> {
       importeCentavos: estado.conteo.totalMonedas,
       importeTotal: estado.textoMonedasTotal,
       totalEnFoco: foco?.tipo == TipoCampo.monedasTotal,
-      onTapTotal: () => estado.enfocar(const CampoFoco(TipoCampo.monedasTotal)),
+      onTapTotal: () =>
+          _enfocar(estado, const CampoFoco(TipoCampo.monedasTotal)),
       cantidades: estado.monedas,
       centavosEnFoco: foco?.tipo == TipoCampo.moneda ? foco!.denominacion : null,
       onTapDenominacion: (moneda) =>
-          estado.enfocar(CampoFoco(TipoCampo.moneda, moneda.centavos)),
+          _enfocar(estado, CampoFoco(TipoCampo.moneda, moneda.centavos)),
       onCambioCantidad: (moneda, cantidad) =>
           estado.fijarMoneda(moneda.centavos, cantidad),
       totalPiezas:
@@ -237,7 +264,8 @@ class _VistaConteoState extends State<_VistaConteo> {
             child: TarjetaTotalManual(
               valor: estado.textoManual,
               enFoco: estado.foco?.tipo == TipoCampo.totalManual,
-              onTap: () => estado.enfocar(const CampoFoco(TipoCampo.totalManual)),
+              onTap: () =>
+                  _enfocar(estado, const CampoFoco(TipoCampo.totalManual)),
             ),
           ),
         ],
@@ -292,39 +320,25 @@ class _VistaConteoState extends State<_VistaConteo> {
     return Row(
       children: [
         Expanded(
-          child: BotonAccion(
-            etiqueta: 'Limpiar todo',
+          child: _botonTexto(
+            texto: 'Limpiar todo',
             color: colores.superficieAlterna,
-            alto: Toques.minimo,
-            radio: Radios.circularMd,
+            colorTexto: colores.texto,
+            estilo: EscalaTexto.base,
+            peso: FontWeight.w700,
             borde: BorderSide(color: colores.borde),
             onTap: estado.limpiarTodo,
-            child: Text(
-              'Limpiar todo',
-              style: Tipografia.estilo(
-                EscalaTexto.base,
-                peso: FontWeight.w700,
-                color: colores.texto,
-              ),
-            ),
           ),
         ),
         const SizedBox(width: Espacios.md),
         Expanded(
-          child: BotonAccion(
-            etiqueta: guardando ? 'Guardando...' : 'Guardar conteo',
+          child: _botonTexto(
+            texto: guardando ? 'Guardando...' : 'Guardar conteo',
             color: guardando ? colores.tenue : colores.acento,
-            alto: Toques.minimo,
-            radio: Radios.circularMd,
+            colorTexto: ColoresTeclado.texto,
+            estilo: EscalaTexto.base,
+            peso: FontWeight.w700,
             onTap: guardando ? () {} : estado.guardar,
-            child: Text(
-              guardando ? 'Guardando...' : 'Guardar conteo',
-              style: Tipografia.estilo(
-                EscalaTexto.base,
-                peso: FontWeight.w700,
-                color: ColoresTeclado.texto,
-              ),
-            ),
           ),
         ),
       ],

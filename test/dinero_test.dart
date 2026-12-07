@@ -68,6 +68,14 @@ void main() {
     });
   });
 
+  group('Dinero.formatearDenominacion', () {
+    test('omite decimales en enteros y los muestra en fracciones', () {
+      expect(Dinero.formatearDenominacion(2000), '\$20');
+      expect(Dinero.formatearDenominacion(100000), '\$1,000');
+      expect(Dinero.formatearDenominacion(50), '\$0.50');
+    });
+  });
+
   group('Dinero.aTextoEntrada', () {
     test('omite decimales cuando son cero', () {
       expect(Dinero.aTextoEntrada(0), '0');

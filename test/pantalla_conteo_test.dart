@@ -82,6 +82,18 @@ void main() {
     expect(find.byType(TecladoNumerico), findsNothing);
   });
 
+  testWidgets('tocar un campo de captura quita el foco de la nota',
+      (tester) async {
+    await _montar(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    final nota = tester.widget<TextField>(find.byType(TextField));
+    expect(nota.focusNode!.hasFocus, isTrue);
+    await _tocarCampo(tester, 'Cantidad de billetes de 100 pesos');
+    expect(nota.focusNode!.hasFocus, isFalse);
+    expect(find.byType(TecladoNumerico), findsOneWidget);
+  });
+
   testWidgets('botones mas y menos cambian la cantidad', (tester) async {
     await _montar(tester);
     final mas = find.bySemanticsLabel('Agregar un billete de 500');
