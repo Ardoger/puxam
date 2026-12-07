@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/conteo.dart';
 import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
 import '../state/conteo_estado.dart';
@@ -13,6 +14,7 @@ import '../widgets/banda_diferencia.dart';
 import '../widgets/boton_accion.dart';
 import '../widgets/campo_nota.dart';
 import '../widgets/fila_denominacion.dart';
+import '../widgets/historial_conteos.dart';
 import '../widgets/renglon_total_contado.dart';
 import '../widgets/seccion_monedas.dart';
 import '../widgets/tarjetas_totales.dart';
@@ -47,7 +49,25 @@ class _VistaConteoState extends State<_VistaConteo> {
     '4. Guarda el conteo para llevar tu seguimiento en el historial.',
   ];
 
+  final ScrollController _scroll = ScrollController();
   bool _ayudaVisible = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _cargarDeNuevo(ConteoEstado estado, Conteo conteo) {
+    estado.cargarDeNuevo(conteo);
+    if (_scroll.hasClients) {
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   String _tituloTeclado(CampoFoco campo) {
     final centavos = campo.denominacion ?? 0;
@@ -73,6 +93,7 @@ class _VistaConteoState extends State<_VistaConteo> {
             const _EspacioBanner(),
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(Espacios.lg),
                 children: [
                   _encabezadoLista(colores),
@@ -94,6 +115,13 @@ class _VistaConteoState extends State<_VistaConteo> {
                   const SizedBox(height: Espacios.md),
                   _mensaje(estado, colores),
                   _botones(estado, colores),
+                  const SizedBox(height: Espacios.xxl),
+                  HistorialConteos(
+                    estado: estado.estadoHistorial,
+                    conteos: estado.historial,
+                    onCargar: (conteo) => _cargarDeNuevo(estado, conteo),
+                    onEliminar: (conteo) => estado.eliminar(conteo.id!),
+                  ),
                   const SizedBox(height: Espacios.lg),
                 ],
               ),
