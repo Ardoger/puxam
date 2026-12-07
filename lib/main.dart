@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'repositories/conteo_repository.dart';
+import 'repositories/conteo_repository_sqlite.dart';
+import 'screens/pantalla_conteo.dart';
+import 'services/base_datos.dart';
 import 'theme/puxam_tema.dart';
 
 void main() {
-  runApp(const PuxamApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(PuxamApp(
+    repositorio: ConteoRepositorySqlite(() => BaseDatos.instancia.base),
+  ));
 }
 
 class PuxamApp extends StatelessWidget {
-  const PuxamApp({super.key});
+  const PuxamApp({super.key, required this.repositorio});
+
+  final ConteoRepository repositorio;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +25,7 @@ class PuxamApp extends StatelessWidget {
       theme: PuxamTema.claro,
       darkTheme: PuxamTema.oscuro,
       themeMode: ThemeMode.system,
-      home: const Scaffold(body: Center(child: Text('Puxam'))),
+      home: PantallaConteo(repositorio: repositorio),
     );
   }
 }

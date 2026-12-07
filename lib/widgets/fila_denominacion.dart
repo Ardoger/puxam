@@ -11,17 +11,11 @@ import 'boton_accion.dart';
 import 'campo_captura.dart';
 
 abstract final class EtiquetasDenominacion {
-  static String numero(Denominacion denominacion) {
-    final centavos = denominacion.centavos;
-    return centavos % 100 == 0
-        ? '${centavos ~/ 100}'
-        : (centavos / 100).toStringAsFixed(2);
-  }
+  static String numero(Denominacion denominacion) =>
+      Dinero.aTextoEntrada(denominacion.centavos);
 
-  static String visible(Denominacion denominacion) => Dinero.formatear(
-        denominacion.centavos,
-        conDecimales: denominacion.centavos % 100 != 0,
-      );
+  static String visible(Denominacion denominacion) =>
+      Dinero.formatearDenominacion(denominacion.centavos);
 
   static String importe(int centavos) =>
       centavos == 0 ? '\$0' : Dinero.formatear(centavos);

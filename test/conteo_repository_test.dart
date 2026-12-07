@@ -1,23 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puxam/models/conteo.dart';
 import 'package:puxam/repositories/conteo_repository_sqlite.dart';
-import 'package:puxam/services/base_datos.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-void main() {
-  sqfliteFfiInit();
+import 'ayudas_pantalla.dart';
 
+void main() {
   late Database base;
   late ConteoRepositorySqlite repositorio;
 
   setUp(() async {
-    base = await databaseFactoryFfi.openDatabase(
-      inMemoryDatabasePath,
-      options: OpenDatabaseOptions(
-        version: BaseDatos.version,
-        onCreate: BaseDatos.crearEsquema,
-      ),
-    );
+    base = await abrirBaseEnMemoria();
     repositorio = ConteoRepositorySqlite(() async => base);
   });
 

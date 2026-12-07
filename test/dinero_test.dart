@@ -67,4 +67,25 @@ void main() {
       expect(Dinero.aCentavos('1.2.3'), isNull);
     });
   });
+
+  group('Dinero.formatearDenominacion', () {
+    test('omite decimales en enteros y los muestra en fracciones', () {
+      expect(Dinero.formatearDenominacion(2000), '\$20');
+      expect(Dinero.formatearDenominacion(100000), '\$1,000');
+      expect(Dinero.formatearDenominacion(50), '\$0.50');
+    });
+  });
+
+  group('Dinero.aTextoEntrada', () {
+    test('omite decimales cuando son cero', () {
+      expect(Dinero.aTextoEntrada(0), '0');
+      expect(Dinero.aTextoEntrada(100000), '1000');
+    });
+
+    test('usa dos decimales cuando hay fraccion', () {
+      expect(Dinero.aTextoEntrada(151050), '1510.50');
+      expect(Dinero.aTextoEntrada(50), '0.50');
+      expect(Dinero.aTextoEntrada(999999999), '9999999.99');
+    });
+  });
 }
