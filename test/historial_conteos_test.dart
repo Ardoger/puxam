@@ -6,8 +6,8 @@ import 'package:puxam/state/conteo_estado.dart';
 import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/widgets/historial_conteos.dart';
 import 'package:puxam/widgets/tarjeta_historial.dart';
-import 'package:provider/provider.dart';
 
+import 'ayudas_pantalla.dart';
 import 'repositorio_falso.dart';
 
 Conteo _conteo(int id, {int? manual, String nota = ''}) => Conteo(
@@ -145,9 +145,7 @@ void main() {
     await tester.tap(find.text('Cargar de nuevo'));
     await tester.pumpAndSettle();
     expect(tester.state<ScrollableState>(lista).position.pixels, 0);
-    final estado = Provider.of<ConteoEstado>(
-        tester.element(find.byType(Scaffold)),
-        listen: false);
+    final estado = estadoDe(tester);
     expect(estado.nota, 'Cierre');
     expect(estado.textoManual, '3583');
   });
