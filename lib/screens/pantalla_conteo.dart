@@ -49,6 +49,8 @@ class _VistaConteoState extends State<_VistaConteo> {
     '4. Guarda el conteo para llevar tu seguimiento en el historial.',
   ];
 
+  static const double _fraccionAlturaTeclado = 0.45;
+
   final ScrollController _scroll = ScrollController();
   bool _ayudaVisible = false;
 
@@ -88,7 +90,10 @@ class _VistaConteoState extends State<_VistaConteo> {
     return Scaffold(
       backgroundColor: colores.fondo,
       body: SafeArea(
-        child: Column(
+        child: LayoutBuilder(builder: (context, restricciones) {
+          final alturaTeclado =
+              restricciones.maxHeight * _fraccionAlturaTeclado;
+          return Column(
           children: [
             const _EspacioBanner(),
             Expanded(
@@ -130,6 +135,7 @@ class _VistaConteoState extends State<_VistaConteo> {
               Padding(
                 padding: const EdgeInsets.all(Espacios.sm),
                 child: TecladoNumerico(
+                  alturaMaxima: alturaTeclado - 2 * Espacios.sm,
                   titulo: _tituloTeclado(foco),
                   valor: estado.textoFoco,
                   entrada: estado.entradaFoco,
@@ -138,7 +144,8 @@ class _VistaConteoState extends State<_VistaConteo> {
                 ),
               ),
           ],
-        ),
+          );
+        }),
       ),
     );
   }

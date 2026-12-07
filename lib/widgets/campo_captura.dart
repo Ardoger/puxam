@@ -4,7 +4,7 @@ import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
 
-class CampoCaptura extends StatelessWidget {
+class CampoCaptura extends StatefulWidget {
   const CampoCaptura({
     super.key,
     required this.etiqueta,
@@ -23,16 +23,46 @@ class CampoCaptura extends StatelessWidget {
   final String prefijo;
 
   @override
+  State<CampoCaptura> createState() => _CampoCapturaState();
+}
+
+class _CampoCapturaState extends State<CampoCaptura> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.enFoco) _mostrar();
+  }
+
+  @override
+  void didUpdateWidget(CampoCaptura anterior) {
+    super.didUpdateWidget(anterior);
+    if (widget.enFoco && !anterior.enFoco) _mostrar();
+  }
+
+  void _mostrar() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.enFoco) return;
+      Scrollable.maybeOf(context)?.position.ensureVisible(
+            context.findRenderObject()!,
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+          );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final enFoco = widget.enFoco;
+    final onTap = widget.onTap;
     final colores = PuxamColores.de(context);
-    final vacio = valor.isEmpty;
-    final texto = vacio ? placeholder : '$prefijo$valor';
+    final vacio = widget.valor.isEmpty;
+    final texto = vacio ? widget.placeholder : '${widget.prefijo}${widget.valor}';
     return Semantics(
       container: true,
       textField: true,
       readOnly: true,
       focused: enFoco,
-      label: etiqueta,
+      label: widget.etiqueta,
       value: vacio ? '' : texto,
       onTap: onTap,
       child: ExcludeSemantics(
