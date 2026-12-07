@@ -7,6 +7,7 @@ import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
 import '../utils/dinero.dart';
 import '../utils/reglas_conteo.dart';
+import 'boton_accion.dart';
 import 'campo_captura.dart';
 
 abstract final class EtiquetasDenominacion {
@@ -172,7 +173,7 @@ class FilaDenominacion extends StatelessWidget {
             simbolo: '−',
             fondo: colores.superficieAlterna,
             colorTexto: colores.texto,
-            borde: colores.borde,
+            borde: BorderSide(color: colores.borde),
             onTap: () => _cambiar(-1),
           ),
           const SizedBox(width: Espacios.xs),
@@ -214,39 +215,25 @@ class _BotonPaso extends StatelessWidget {
   final String simbolo;
   final Color fondo;
   final Color colorTexto;
-  final Color? borde;
+  final BorderSide? borde;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: etiqueta,
+    return BotonAccion(
+      etiqueta: etiqueta,
+      color: fondo,
+      alto: Toques.minimo,
+      ancho: Toques.minimo,
+      radio: Radios.circularMd,
+      borde: borde,
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: fondo,
-          shape: RoundedRectangleBorder(
-            borderRadius: Radios.circularMd,
-            side: borde == null ? BorderSide.none : BorderSide(color: borde!),
-          ),
-          child: InkWell(
-            borderRadius: Radios.circularMd,
-            onTap: onTap,
-            child: SizedBox.fromSize(
-              size: Toques.tamanoMinimo,
-              child: Center(
-                child: Text(
-                  simbolo,
-                  style: Tipografia.estilo(
-                    EscalaTexto.xl,
-                    peso: FontWeight.w700,
-                    color: colorTexto,
-                  ),
-                ),
-              ),
-            ),
-          ),
+      child: Text(
+        simbolo,
+        style: Tipografia.estilo(
+          EscalaTexto.xl,
+          peso: FontWeight.w700,
+          color: colorTexto,
         ),
       ),
     );

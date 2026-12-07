@@ -81,11 +81,7 @@ class SeccionMonedas extends StatelessWidget {
                         Expanded(
                           child: Text(
                             etiquetaCheck,
-                            style: Tipografia.estilo(
-                              EscalaTexto.sm,
-                              peso: FontWeight.w700,
-                              color: colores.texto,
-                            ),
+                            style: _estiloTitulo(colores),
                           ),
                         ),
                       ],
@@ -156,12 +152,12 @@ class SeccionMonedas extends StatelessWidget {
     ];
   }
 
-  Widget _tituloMonedas(PuxamColores colores) => Text(
-        'Monedas',
-        style: Tipografia.estilo(
-          EscalaTexto.sm,
-          peso: FontWeight.w700,
-          color: colores.texto,
-        ),
+  TextStyle _estiloTitulo(PuxamColores colores) => Tipografia.estilo(
+        EscalaTexto.sm,
+        peso: FontWeight.w700,
+        color: colores.texto,
       );
+
+  Widget _tituloMonedas(PuxamColores colores) =>
+      Text('Monedas', style: _estiloTitulo(colores));
 }

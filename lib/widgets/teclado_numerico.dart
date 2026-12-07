@@ -4,6 +4,7 @@ import '../theme/colores_fijos.dart';
 import '../theme/medidas.dart';
 import '../theme/tipografia.dart';
 import '../utils/entrada_numerica.dart';
+import 'boton_accion.dart';
 
 final TextStyle _estiloEtiqueta = Tipografia.estilo(
   EscalaTexto.sm,
@@ -112,7 +113,7 @@ class TecladoNumerico extends StatelessWidget {
                 ),
               ),
               if (esImporte)
-                _BotonTeclado(
+                BotonAccion(
                   clave: 'teclado-borrar-todo',
                   etiqueta: 'Borrar todo el campo (X)',
                   color: ColoresTeclado.barra,
@@ -180,7 +181,7 @@ class _Encabezado extends StatelessWidget {
               ),
             ),
           ),
-          _BotonTeclado(
+          BotonAccion(
             clave: 'teclado-listo',
             etiqueta: 'Listo',
             color: ColoresTeclado.texto.withValues(alpha: 0.2),
@@ -214,7 +215,7 @@ class _Tecla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _BotonTeclado(
+    return BotonAccion(
       clave: clave,
       etiqueta: etiqueta,
       color: ColoresTeclado.tecla,
@@ -228,51 +229,6 @@ class _Tecla extends StatelessWidget {
         child: IconTheme(
           data: const IconThemeData(color: ColoresTeclado.texto),
           child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _BotonTeclado extends StatelessWidget {
-  const _BotonTeclado({
-    required this.clave,
-    required this.etiqueta,
-    required this.color,
-    required this.onTap,
-    required this.child,
-    this.alto = 0,
-    this.ancho = 0,
-    this.radio,
-  });
-
-  final String clave;
-  final String etiqueta;
-  final Color color;
-  final VoidCallback onTap;
-  final Widget child;
-  final double alto;
-  final double ancho;
-  final BorderRadius? radio;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: etiqueta,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: color,
-        borderRadius: radio,
-        child: InkWell(
-          key: Key(clave),
-          borderRadius: radio,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: alto, minWidth: ancho),
-            child: Center(child: child),
-          ),
         ),
       ),
     );
