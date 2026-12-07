@@ -1,5 +1,9 @@
 CLAUDE.md
 plans/
+referencia-web/
+node_modules/
+*.tsx
+bun.lock
 .claude/plans/
 .claude/settings.local.json
 
