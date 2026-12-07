@@ -11,7 +11,7 @@ import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
 import '../utils/dinero.dart';
 import '../widgets/banda_diferencia.dart';
-import '../widgets/boton_accion.dart';
+import '../widgets/boton_texto.dart';
 import '../widgets/campo_nota.dart';
 import '../widgets/fila_denominacion.dart';
 import '../widgets/historial_conteos.dart';
@@ -156,7 +156,7 @@ class _VistaConteoState extends State<_VistaConteo> {
             ),
           ),
         ),
-        _botonTexto(
+        BotonTexto(
           texto: _ayudaVisible ? 'Ocultar ayuda' : 'Mostrar ayuda',
           color: colores.acentoOscuro,
           colorTexto: ColoresTeclado.texto,
@@ -166,33 +166,6 @@ class _VistaConteoState extends State<_VistaConteo> {
           relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
         ),
       ],
-    );
-  }
-
-  Widget _botonTexto({
-    required String texto,
-    required Color color,
-    required Color colorTexto,
-    required EscalaTexto estilo,
-    required FontWeight peso,
-    required VoidCallback onTap,
-    BorderSide? borde,
-    EdgeInsets relleno = EdgeInsets.zero,
-  }) {
-    return BotonAccion(
-      etiqueta: texto,
-      color: color,
-      alto: Toques.minimo,
-      radio: Radios.circularMd,
-      borde: borde,
-      onTap: onTap,
-      child: Padding(
-        padding: relleno,
-        child: Text(
-          texto,
-          style: Tipografia.estilo(estilo, peso: peso, color: colorTexto),
-        ),
-      ),
     );
   }
 
@@ -348,7 +321,7 @@ class _VistaConteoState extends State<_VistaConteo> {
     return Row(
       children: [
         Expanded(
-          child: _botonTexto(
+          child: BotonTexto(
             texto: 'Limpiar todo',
             color: colores.superficieAlterna,
             colorTexto: colores.texto,
@@ -360,7 +333,7 @@ class _VistaConteoState extends State<_VistaConteo> {
         ),
         const SizedBox(width: Espacios.md),
         Expanded(
-          child: _botonTexto(
+          child: BotonTexto(
             texto: guardando ? 'Guardando...' : 'Guardar conteo',
             color: guardando ? colores.tenue : colores.acento,
             colorTexto: ColoresTeclado.texto,

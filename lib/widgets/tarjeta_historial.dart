@@ -8,7 +8,8 @@ import '../theme/tipografia.dart';
 import '../utils/dinero.dart';
 import '../utils/formato_fecha.dart';
 import '../utils/resumen_conteo.dart';
-import 'boton_accion.dart';
+import 'boton_texto.dart';
+import 'contenedor_tarjeta.dart';
 
 class TarjetaHistorial extends StatelessWidget {
   const TarjetaHistorial({
@@ -26,60 +27,53 @@ class TarjetaHistorial extends StatelessWidget {
   Widget build(BuildContext context) {
     final colores = PuxamColores.de(context);
     final manual = conteo.totalManualCentavos;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colores.superficie,
-        borderRadius: Radios.circularLg,
-        border: Border.all(color: colores.borde),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Espacios.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _encabezado(colores)),
-                _etiqueta(colores),
-              ],
-            ),
-            const SizedBox(height: Espacios.sm),
-            Row(
-              children: [
-                _columna(colores, 'Contado',
-                    Dinero.formatear(conteo.totalContado)),
-                _columna(colores, 'Manual',
-                    manual == null ? '—' : Dinero.formatear(manual)),
-                _columna(colores, 'Billetes', '${conteo.cantidadBilletes}'),
-              ],
-            ),
-            const SizedBox(height: Espacios.sm),
-            Text(
-              ResumenConteo.de(conteo),
-              style: Tipografia.estilo(EscalaTexto.xs, color: colores.tenue),
-            ),
-            const SizedBox(height: Espacios.md),
-            Row(
-              children: [
-                _boton(
-                  texto: 'Cargar de nuevo',
-                  color: colores.superficieAlterna,
-                  colorTexto: colores.texto,
-                  borde: BorderSide(color: colores.borde),
-                  onTap: onCargar,
-                ),
-                const SizedBox(width: Espacios.sm),
-                _boton(
-                  texto: 'Eliminar',
-                  color: colores.maloFondo,
-                  colorTexto: colores.malo,
-                  onTap: onEliminar,
-                ),
-              ],
-            ),
-          ],
-        ),
+    return ContenedorTarjeta(
+      padding: Espacios.lg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _encabezado(colores)),
+              _etiqueta(colores),
+            ],
+          ),
+          const SizedBox(height: Espacios.sm),
+          Row(
+            children: [
+              _columna(
+                  colores, 'Contado', Dinero.formatear(conteo.totalContado)),
+              _columna(colores, 'Manual',
+                  manual == null ? '—' : Dinero.formatear(manual)),
+              _columna(colores, 'Billetes', '${conteo.cantidadBilletes}'),
+            ],
+          ),
+          const SizedBox(height: Espacios.sm),
+          Text(
+            ResumenConteo.de(conteo),
+            style: Tipografia.estilo(EscalaTexto.xs, color: colores.tenue),
+          ),
+          const SizedBox(height: Espacios.md),
+          Row(
+            children: [
+              _boton(
+                texto: 'Cargar de nuevo',
+                color: colores.superficieAlterna,
+                colorTexto: colores.texto,
+                borde: BorderSide(color: colores.borde),
+                onTap: onCargar,
+              ),
+              const SizedBox(width: Espacios.sm),
+              _boton(
+                texto: 'Eliminar',
+                color: colores.maloFondo,
+                colorTexto: colores.malo,
+                onTap: onEliminar,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -179,24 +173,16 @@ class TarjetaHistorial extends StatelessWidget {
     required VoidCallback onTap,
     BorderSide? borde,
   }) {
-    return BotonAccion(
-      etiqueta: texto,
+    return BotonTexto(
+      texto: texto,
       color: color,
-      alto: Toques.minimo,
+      colorTexto: colorTexto,
+      estilo: EscalaTexto.sm,
+      peso: FontWeight.w600,
       radio: Radios.circularSm,
       borde: borde,
+      relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Espacios.md),
-        child: Text(
-          texto,
-          style: Tipografia.estilo(
-            EscalaTexto.sm,
-            peso: FontWeight.w600,
-            color: colorTexto,
-          ),
-        ),
-      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../state/conteo_estado.dart';
 import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
+import 'contenedor_tarjeta.dart';
 import 'tarjeta_historial.dart';
 
 class HistorialConteos extends StatelessWidget {
@@ -69,36 +70,29 @@ class HistorialConteos extends StatelessWidget {
   }
 
   Widget _vacio(PuxamColores colores) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colores.superficie,
-        borderRadius: Radios.circularLg,
-        border: Border.all(color: colores.borde),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Espacios.xl),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            children: [
-              Text(
-                'Todavía no guardas ningún conteo',
-                textAlign: TextAlign.center,
-                style: Tipografia.estilo(
-                  EscalaTexto.base,
-                  peso: FontWeight.w600,
-                  color: colores.texto,
-                ),
+    return ContenedorTarjeta(
+      padding: Espacios.xl,
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            Text(
+              'Todavía no guardas ningún conteo',
+              textAlign: TextAlign.center,
+              style: Tipografia.estilo(
+                EscalaTexto.base,
+                peso: FontWeight.w600,
+                color: colores.texto,
               ),
-              const SizedBox(height: Espacios.xxs),
-              Text(
-                'Cuenta tus billetes arriba y toca «Guardar conteo». Aquí '
-                'quedará tu seguimiento con fecha, total manual y diferencia.',
-                textAlign: TextAlign.center,
-                style: Tipografia.estilo(EscalaTexto.sm, color: colores.tenue),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: Espacios.xxs),
+            Text(
+              'Cuenta tus billetes arriba y toca «Guardar conteo». Aquí '
+              'quedará tu seguimiento con fecha, total manual y diferencia.',
+              textAlign: TextAlign.center,
+              style: Tipografia.estilo(EscalaTexto.sm, color: colores.tenue),
+            ),
+          ],
         ),
       ),
     );
