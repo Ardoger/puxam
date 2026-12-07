@@ -119,7 +119,7 @@ void main() {
     });
 
     test('despues de borrar el punto se puede volver a escribir', () {
-      expect(teclear(regla, '${borrar}.5', '12.'), '12.5');
+      expect(teclear(regla, '$borrar.5', '12.'), '12.5');
     });
 
     test('X borra todo', () {
