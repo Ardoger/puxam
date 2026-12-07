@@ -14,7 +14,7 @@ abstract final class PuxamTema {
     final esquema = ColorScheme(
       brightness: brillo,
       primary: c.acento,
-      onPrimary: Colors.white,
+      onPrimary: esClaro ? Colors.white : c.fondo,
       primaryContainer: c.acentoSuave,
       onPrimaryContainer: c.acentoOscuro,
       secondary: c.acentoOscuro,

@@ -42,9 +42,9 @@ void main() {
     expect(colores.acentoSuave, const Color(0xFFDBEAFE));
     expect(colores.ok, const Color(0xFF15803D));
     expect(colores.okFondo, const Color(0xFFDCFCE7));
-    expect(colores.malo, const Color(0xFFDC2626));
+    expect(colores.malo, const Color(0xFFB91C1C));
     expect(colores.maloFondo, const Color(0xFFFEE2E2));
-    expect(colores.aviso, const Color(0xFFB45309));
+    expect(colores.aviso, const Color(0xFFA94C08));
     expect(colores.avisoFondo, const Color(0xFFFEF3C7));
   });
 
@@ -94,10 +94,10 @@ void main() {
     const esperados = {
       100000: Color(0xFF6D28D9),
       50000: Color(0xFF2563EB),
-      20000: Color(0xFF16A34A),
+      20000: Color(0xFF15803D),
       10000: Color(0xFFE11D48),
-      5000: Color(0xFFD97706),
-      2000: Color(0xFF0284C7),
+      5000: Color(0xFFB8520A),
+      2000: Color(0xFF0273B0),
       1000: Color(0xFF92400E),
       500: Color(0xFF57534E),
       200: Color(0xFFA16207),

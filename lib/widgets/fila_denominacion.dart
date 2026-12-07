@@ -57,27 +57,63 @@ class RenglonTabla extends StatelessWidget {
   static const double anchoInicio = 76;
   static const double anchoFin = 88;
 
+  static const double anchoCentro = 196;
+  static const double anchoMinimoEnLinea =
+      anchoInicio + anchoFin + anchoCentro + 2 * Espacios.sm;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Espacios.smm),
-      child: Row(
-        children: [
-          SizedBox(
-            width: anchoInicio,
-            child: Align(alignment: Alignment.centerLeft, child: inicio),
-          ),
-          const SizedBox(width: Espacios.sm),
-          Expanded(
-            child: FittedBox(fit: BoxFit.scaleDown, child: centro),
-          ),
-          const SizedBox(width: Espacios.sm),
-          SizedBox(
-            width: anchoFin,
-            child: Align(alignment: Alignment.centerRight, child: fin),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, restricciones) {
+          if (restricciones.maxWidth >= anchoMinimoEnLinea) {
+            return _enLinea();
+          }
+          return _apilado();
+        },
       ),
+    );
+  }
+
+  Widget _enLinea() {
+    return Row(
+      children: [
+        SizedBox(
+          width: anchoInicio,
+          child: Align(alignment: Alignment.centerLeft, child: inicio),
+        ),
+        const SizedBox(width: Espacios.sm),
+        Expanded(
+          child: FittedBox(fit: BoxFit.scaleDown, child: centro),
+        ),
+        const SizedBox(width: Espacios.sm),
+        SizedBox(
+          width: anchoFin,
+          child: Align(alignment: Alignment.centerRight, child: fin),
+        ),
+      ],
+    );
+  }
+
+  Widget _apilado() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Align(alignment: Alignment.centerLeft, child: inicio),
+            ),
+            const SizedBox(width: Espacios.sm),
+            Expanded(
+              child: Align(alignment: Alignment.centerRight, child: fin),
+            ),
+          ],
+        ),
+        const SizedBox(height: Espacios.xs),
+        FittedBox(fit: BoxFit.scaleDown, child: centro),
+      ],
     );
   }
 }

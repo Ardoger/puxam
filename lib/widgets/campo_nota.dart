@@ -61,7 +61,7 @@ class _CampoNotaState extends State<CampoNota> {
       onChanged: widget.onCambio,
       decoration: InputDecoration(
         hintText: CampoNota.placeholder,
-        labelText: 'Nota',
+        labelText: 'Nota (opcional)',
         filled: true,
         fillColor: colores.superficie,
         border: OutlineInputBorder(

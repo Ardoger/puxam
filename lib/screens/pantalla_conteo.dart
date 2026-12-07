@@ -5,7 +5,6 @@ import '../models/conteo.dart';
 import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
 import '../state/conteo_estado.dart';
-import '../theme/colores_fijos.dart';
 import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
@@ -16,6 +15,7 @@ import '../widgets/campo_nota.dart';
 import '../widgets/fila_denominacion.dart';
 import '../widgets/historial_conteos.dart';
 import '../widgets/renglon_total_contado.dart';
+import '../widgets/seccion_etiquetada.dart';
 import '../widgets/seccion_monedas.dart';
 import '../widgets/tarjetas_totales.dart';
 import '../widgets/teclado_numerico.dart';
@@ -103,16 +103,30 @@ class _VistaConteoState extends State<_VistaConteo> {
                   children: [
                     _encabezadoLista(colores),
                     if (_ayudaVisible) _ayuda(colores),
-                    ..._billetes(estado),
-                    const SizedBox(height: Espacios.sm),
-                    _monedas(estado),
-                    RenglonTotalContado(
-                      totalCentavos: estado.conteo.totalContado,
+                    SeccionEtiquetada(
+                      etiqueta: 'Conteo por denominación',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ..._billetes(estado),
+                          const SizedBox(height: Espacios.sm),
+                          _monedas(estado),
+                          RenglonTotalContado(
+                            totalCentavos: estado.conteo.totalContado,
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: Espacios.lg),
-                    _tarjetas(estado),
+                    SeccionEtiquetada(
+                      etiqueta: 'Totales',
+                      child: _tarjetas(estado),
+                    ),
                     const SizedBox(height: Espacios.md),
-                    _banda(estado),
+                    SeccionEtiquetada(
+                      etiqueta: 'Diferencia',
+                      child: _banda(estado),
+                    ),
                     const SizedBox(height: Espacios.lg),
                     CampoNota(
                       valor: estado.nota,
@@ -123,11 +137,14 @@ class _VistaConteoState extends State<_VistaConteo> {
                     _mensaje(estado, colores),
                     _botones(estado, colores),
                     const SizedBox(height: Espacios.xxl),
-                    HistorialConteos(
-                      estado: estado.estadoHistorial,
-                      conteos: estado.historial,
-                      onCargar: (conteo) => _cargarDeNuevo(estado, conteo),
-                      onEliminar: (conteo) => estado.eliminar(conteo.id!),
+                    SeccionEtiquetada(
+                      etiqueta: 'Historial de conteos',
+                      child: HistorialConteos(
+                        estado: estado.estadoHistorial,
+                        conteos: estado.historial,
+                        onCargar: (conteo) => _cargarDeNuevo(estado, conteo),
+                        onEliminar: (conteo) => estado.eliminar(conteo.id!),
+                      ),
                     ),
                     const SizedBox(height: Espacios.lg),
                   ],
@@ -153,24 +170,27 @@ class _VistaConteoState extends State<_VistaConteo> {
   }
 
   Widget _encabezadoLista(PuxamColores colores) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Espacios.sm,
+      runSpacing: Espacios.sm,
       children: [
-        Expanded(
-          child: Text(
-            'Pesos — conteo',
-            style: Tipografia.estilo(
-              EscalaTexto.lg,
-              peso: FontWeight.w700,
-              color: colores.texto,
-            ),
+        Text(
+          'Pesos — conteo',
+          style: Tipografia.estilo(
+            EscalaTexto.lg,
+            peso: FontWeight.w700,
+            color: colores.texto,
           ),
         ),
         BotonTexto(
           texto: _ayudaVisible ? 'Ocultar ayuda' : 'Mostrar ayuda',
           color: colores.acentoOscuro,
-          colorTexto: ColoresTeclado.texto,
+          colorTexto: Theme.of(context).colorScheme.onSecondary,
           estilo: EscalaTexto.sm,
           peso: FontWeight.w600,
+          expandido: _ayudaVisible,
           onTap: () => setState(() => _ayudaVisible = !_ayudaVisible),
           relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
         ),
@@ -346,7 +366,7 @@ class _VistaConteoState extends State<_VistaConteo> {
           child: BotonTexto(
             texto: guardando ? 'Guardando...' : 'Guardar conteo',
             color: guardando ? colores.tenue : colores.acento,
-            colorTexto: ColoresTeclado.texto,
+            colorTexto: Theme.of(context).colorScheme.onPrimary,
             estilo: EscalaTexto.base,
             peso: FontWeight.w700,
             onTap: guardando ? () {} : estado.guardar,

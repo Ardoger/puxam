@@ -22,12 +22,14 @@ class RenglonTotalContado extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Total contado',
-              style: Tipografia.estilo(
-                EscalaTexto.sm,
-                peso: FontWeight.w700,
-                color: colores.texto,
+            Flexible(
+              child: Text(
+                'Total contado',
+                style: Tipografia.estilo(
+                  EscalaTexto.sm,
+                  peso: FontWeight.w700,
+                  color: colores.texto,
+                ),
               ),
             ),
             Flexible(

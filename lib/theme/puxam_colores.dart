@@ -48,9 +48,9 @@ class PuxamColores extends ThemeExtension<PuxamColores> {
     acentoSuave: Color(0xFFDBEAFE),
     ok: Color(0xFF15803D),
     okFondo: Color(0xFFDCFCE7),
-    malo: Color(0xFFDC2626),
+    malo: Color(0xFFB91C1C),
     maloFondo: Color(0xFFFEE2E2),
-    aviso: Color(0xFFB45309),
+    aviso: Color(0xFFA94C08),
     avisoFondo: Color(0xFFFEF3C7),
   );
 
@@ -64,11 +64,11 @@ class PuxamColores extends ThemeExtension<PuxamColores> {
     acento: Color(0xFF3B82F6),
     acentoOscuro: Color(0xFF93C5FD),
     acentoSuave: Color(0xFF1E3A5F),
-    ok: Color(0xFF15803D),
+    ok: Color(0xFF4ADE80),
     okFondo: Color(0xFF14532D),
-    malo: Color(0xFFDC2626),
+    malo: Color(0xFFFCA5A5),
     maloFondo: Color(0xFF7F1D1D),
-    aviso: Color(0xFFB45309),
+    aviso: Color(0xFFFBBF24),
     avisoFondo: Color(0xFF713F12),
   );
 
