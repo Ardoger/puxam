@@ -96,24 +96,51 @@ class ConteoEstado extends ChangeNotifier {
     notifyListeners();
   }
 
-  void teclear(String tecla) {
+  String get textoFoco {
+    final campo = _foco;
+    if (campo == null) return '';
+    return switch (campo.tipo) {
+      TipoCampo.billete => _textoCantidad(_billetes[campo.denominacion]),
+      TipoCampo.moneda => _textoCantidad(_monedas[campo.denominacion]),
+      TipoCampo.monedasTotal => _textoMonedasTotal,
+      TipoCampo.totalManual => _textoManual,
+    };
+  }
+
+  EntradaNumerica get entradaFoco {
+    final tipo = _foco?.tipo;
+    return tipo == TipoCampo.monedasTotal || tipo == TipoCampo.totalManual
+        ? EntradaNumerica.importe
+        : EntradaNumerica.cantidad;
+  }
+
+  void teclear(String tecla) =>
+      escribirFoco(entradaFoco.aplicar(textoFoco, tecla));
+
+  void escribirFoco(String texto) {
     final campo = _foco;
     if (campo == null) return;
     final denominacion = campo.denominacion;
     switch (campo.tipo) {
       case TipoCampo.billete:
         _billetes = _conCantidad(
-            _billetes, denominacion!, _teclearCantidad(_billetes[denominacion], tecla));
+            _billetes, denominacion!, EntradaNumerica.cantidadAEntero(texto));
       case TipoCampo.moneda:
         _monedas = _conCantidad(
-            _monedas, denominacion!, _teclearCantidad(_monedas[denominacion], tecla));
+            _monedas, denominacion!, EntradaNumerica.cantidadAEntero(texto));
       case TipoCampo.monedasTotal:
-        _textoMonedasTotal = _teclearImporte(_textoMonedasTotal, tecla);
+        _textoMonedasTotal = _limitarImporte(texto);
       case TipoCampo.totalManual:
-        _textoManual = _teclearImporte(_textoManual, tecla);
+        _textoManual = _limitarImporte(texto);
     }
     _editado();
   }
+
+  void fijarBillete(int denominacion, int cantidad) =>
+      _cambiarBillete(denominacion, cantidad);
+
+  void fijarMoneda(int denominacion, int cantidad) =>
+      _cambiarMoneda(denominacion, cantidad);
 
   void sumarBillete(int denominacion) =>
       _cambiarBillete(denominacion, cantidadBillete(denominacion) + 1);
@@ -260,19 +287,15 @@ class ConteoEstado extends ChangeNotifier {
   static Map<int, int> _sinCeros(Map<int, int> origen) => Map.unmodifiable(
       Map.of(origen)..removeWhere((_, cantidad) => cantidad <= 0));
 
-  static int _teclearCantidad(int? actual, String tecla) {
-    final texto = actual == null || actual == 0 ? '' : '$actual';
-    final nuevo = EntradaNumerica.cantidad.aplicar(texto, tecla);
-    return EntradaNumerica.cantidadAEntero(nuevo);
-  }
+  static String _textoCantidad(int? cantidad) =>
+      cantidad == null || cantidad == 0 ? '' : '$cantidad';
 
-  static String _teclearImporte(String texto, String tecla) {
-    final nuevo = EntradaNumerica.importe.aplicar(texto, tecla);
-    final centavos = Dinero.aCentavos(nuevo);
+  static String _limitarImporte(String texto) {
+    final centavos = Dinero.aCentavos(texto);
     if (centavos != null && centavos > ReglasConteo.maxImporteCentavos) {
       return Dinero.aTextoEntrada(ReglasConteo.maxImporteCentavos);
     }
-    return nuevo;
+    return texto;
   }
 
   static int? _centavosDe(String texto) {

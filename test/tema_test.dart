@@ -8,14 +8,17 @@ import 'package:puxam/theme/puxam_colores.dart';
 import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/theme/tipografia.dart';
 
+import 'repositorio_falso.dart';
+
 Future<BuildContext> _contextoCon(
   WidgetTester tester,
   Brightness brillo,
 ) async {
   tester.platformDispatcher.platformBrightnessTestValue = brillo;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-  await tester.pumpWidget(const PuxamApp());
-  return tester.element(find.text('Puxam'));
+  await tester.pumpWidget(PuxamApp(repositorio: RepositorioFalso()));
+  await tester.pump();
+  return tester.element(find.byType(Scaffold));
 }
 
 void main() {
