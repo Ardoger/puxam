@@ -56,7 +56,8 @@ class _CampoCapturaState extends State<CampoCaptura> {
     final onTap = widget.onTap;
     final colores = PuxamColores.de(context);
     final vacio = widget.valor.isEmpty;
-    final texto = vacio ? widget.placeholder : '${widget.prefijo}${widget.valor}';
+    final texto =
+        vacio ? widget.placeholder : '${widget.prefijo}${widget.valor}';
     return Semantics(
       container: true,
       textField: true,

@@ -94,56 +94,58 @@ class _VistaConteoState extends State<_VistaConteo> {
           final alturaTeclado =
               restricciones.maxHeight * _fraccionAlturaTeclado;
           return Column(
-          children: [
-            const _EspacioBanner(),
-            Expanded(
-              child: ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(Espacios.lg),
-                children: [
-                  _encabezadoLista(colores),
-                  if (_ayudaVisible) _ayuda(colores),
-                  ..._billetes(estado),
-                  const SizedBox(height: Espacios.sm),
-                  _monedas(estado),
-                  RenglonTotalContado(totalCentavos: estado.conteo.totalContado),
-                  const SizedBox(height: Espacios.lg),
-                  _tarjetas(estado),
-                  const SizedBox(height: Espacios.md),
-                  _banda(estado),
-                  const SizedBox(height: Espacios.lg),
-                  CampoNota(
-                    valor: estado.nota,
-                    onCambio: estado.cambiarNota,
-                    onFoco: () => estado.enfocar(null),
-                  ),
-                  const SizedBox(height: Espacios.md),
-                  _mensaje(estado, colores),
-                  _botones(estado, colores),
-                  const SizedBox(height: Espacios.xxl),
-                  HistorialConteos(
-                    estado: estado.estadoHistorial,
-                    conteos: estado.historial,
-                    onCargar: (conteo) => _cargarDeNuevo(estado, conteo),
-                    onEliminar: (conteo) => estado.eliminar(conteo.id!),
-                  ),
-                  const SizedBox(height: Espacios.lg),
-                ],
-              ),
-            ),
-            if (foco != null)
-              Padding(
-                padding: const EdgeInsets.all(Espacios.sm),
-                child: TecladoNumerico(
-                  alturaMaxima: alturaTeclado - 2 * Espacios.sm,
-                  titulo: _tituloTeclado(foco),
-                  valor: estado.textoFoco,
-                  entrada: estado.entradaFoco,
-                  onCambio: estado.escribirFoco,
-                  onListo: () => estado.enfocar(null),
+            children: [
+              const _EspacioBanner(),
+              Expanded(
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.all(Espacios.lg),
+                  children: [
+                    _encabezadoLista(colores),
+                    if (_ayudaVisible) _ayuda(colores),
+                    ..._billetes(estado),
+                    const SizedBox(height: Espacios.sm),
+                    _monedas(estado),
+                    RenglonTotalContado(
+                      totalCentavos: estado.conteo.totalContado,
+                    ),
+                    const SizedBox(height: Espacios.lg),
+                    _tarjetas(estado),
+                    const SizedBox(height: Espacios.md),
+                    _banda(estado),
+                    const SizedBox(height: Espacios.lg),
+                    CampoNota(
+                      valor: estado.nota,
+                      onCambio: estado.cambiarNota,
+                      onFoco: () => estado.enfocar(null),
+                    ),
+                    const SizedBox(height: Espacios.md),
+                    _mensaje(estado, colores),
+                    _botones(estado, colores),
+                    const SizedBox(height: Espacios.xxl),
+                    HistorialConteos(
+                      estado: estado.estadoHistorial,
+                      conteos: estado.historial,
+                      onCargar: (conteo) => _cargarDeNuevo(estado, conteo),
+                      onEliminar: (conteo) => estado.eliminar(conteo.id!),
+                    ),
+                    const SizedBox(height: Espacios.lg),
+                  ],
                 ),
               ),
-          ],
+              if (foco != null)
+                Padding(
+                  padding: const EdgeInsets.all(Espacios.sm),
+                  child: TecladoNumerico(
+                    alturaMaxima: alturaTeclado - 2 * Espacios.sm,
+                    titulo: _tituloTeclado(foco),
+                    valor: estado.textoFoco,
+                    entrada: estado.entradaFoco,
+                    onCambio: estado.escribirFoco,
+                    onListo: () => estado.enfocar(null),
+                  ),
+                ),
+            ],
           );
         }),
       ),
@@ -244,7 +246,8 @@ class _VistaConteoState extends State<_VistaConteo> {
       onTapTotal: () =>
           _enfocar(estado, const CampoFoco(TipoCampo.monedasTotal)),
       cantidades: estado.monedas,
-      centavosEnFoco: foco?.tipo == TipoCampo.moneda ? foco!.denominacion : null,
+      centavosEnFoco:
+          foco?.tipo == TipoCampo.moneda ? foco!.denominacion : null,
       onTapDenominacion: (moneda) =>
           _enfocar(estado, CampoFoco(TipoCampo.moneda, moneda.centavos)),
       onCambioCantidad: (moneda, cantidad) =>

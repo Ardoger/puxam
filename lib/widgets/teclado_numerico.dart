@@ -30,12 +30,12 @@ class TecladoNumerico extends StatelessWidget {
   final VoidCallback onListo;
   final double alturaMaxima;
 
-  static const double _umbralCompacto = 260;
   static const double _altoCompacto = 32;
-  static const double _altoTeclaMinimo = 20;
+  static const double _altoTeclaCompacta = 16;
   static const double _altoTeclaMaximo = 56;
   static const double _filasTeclas = 4;
-  static const double _margenGrid = 2;
+  static const double _espaciadoTeclas = 1;
+  static const double _margenGrid = 2 * _espaciadoTeclas;
 
   static const List<String> _digitos = [
     '1',
@@ -49,102 +49,112 @@ class TecladoNumerico extends StatelessWidget {
     '9',
   ];
 
+  static double _alturaFija(double altoBoton, double margen, bool esImporte) =>
+      altoBoton +
+      2 * margen +
+      _margenGrid +
+      (_filasTeclas - 1) * _espaciadoTeclas +
+      (esImporte ? altoBoton : 0);
+
   void _presionar(String tecla) => onCambio(entrada.aplicar(valor, tecla));
 
   @override
   Widget build(BuildContext context) {
     final esImporte = entrada.permitePunto;
-    final compacto = alturaMaxima < _umbralCompacto;
+    final alturaNormal =
+        _alturaFija(Toques.minimo, Espacios.xxs, esImporte) +
+            _filasTeclas * Toques.minimo;
+    final compacto = alturaMaxima < alturaNormal;
     final altoBoton = compacto ? _altoCompacto : Toques.minimo;
-    final margenEncabezado = compacto ? Espacios.xxs / 2 : Espacios.sm;
-    final fijo = altoBoton +
-        2 * margenEncabezado +
-        _margenGrid +
-        (esImporte ? altoBoton : 0);
+    final margenEncabezado = compacto ? Espacios.xxs / 2 : Espacios.xxs;
+    final fijo = _alturaFija(altoBoton, margenEncabezado, esImporte);
     final altoTecla = ((alturaMaxima - fijo) / _filasTeclas)
-        .clamp(_altoTeclaMinimo, _altoTeclaMaximo)
+        .clamp(compacto ? _altoTeclaCompacta : Toques.minimo, _altoTeclaMaximo)
         .toDouble();
     return Semantics(
       container: true,
       label: 'Teclado numérico',
-      child: ClipRRect(
-        borderRadius: Radios.circularLg,
-        child: ColoredBox(
-          color: ColoresTeclado.fondo,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Encabezado(
-                titulo: titulo,
-                valor: valor.isEmpty ? '0' : valor,
-                onListo: onListo,
-                altoBoton: altoBoton,
-                margenVertical: margenEncabezado,
-              ),
-              ColoredBox(
-                color: ColoresTeclado.barra,
-                child: GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(1),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 1,
-                    crossAxisSpacing: 1,
-                    mainAxisExtent: altoTecla,
-                  ),
-                  children: [
-                    for (final d in _digitos)
-                      _Tecla(
-                        clave: 'tecla-$d',
-                        etiqueta: 'Tecla $d',
-                        onTap: () => _presionar(d),
-                        child: Text(d),
-                      ),
-                    _Tecla(
-                      clave: 'tecla-borrar',
-                      etiqueta: 'Borrar dígito',
-                      onTap: () =>
-                          _presionar(EntradaNumerica.teclaBorrarDigito),
-                      child: const Icon(Icons.backspace_outlined),
-                    ),
-                    _Tecla(
-                      clave: 'tecla-0',
-                      etiqueta: 'Tecla 0',
-                      onTap: () => _presionar('0'),
-                      child: const Text('0'),
-                    ),
-                    if (esImporte)
-                      _Tecla(
-                        clave: 'tecla-punto',
-                        etiqueta: 'Punto decimal',
-                        onTap: () => _presionar(EntradaNumerica.teclaPunto),
-                        child: const Text('.'),
-                      )
-                    else
-                      _Tecla(
-                        clave: 'tecla-limpiar',
-                        etiqueta: 'Borrar todo el campo',
-                        onTap: () =>
-                            _presionar(EntradaNumerica.teclaBorrarTodo),
-                        child: const Text('X'),
-                      ),
-                  ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: alturaMaxima),
+        child: ClipRRect(
+          borderRadius: Radios.circularLg,
+          child: ColoredBox(
+            color: ColoresTeclado.fondo,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Encabezado(
+                  titulo: titulo,
+                  valor: valor.isEmpty ? '0' : valor,
+                  onListo: onListo,
+                  altoBoton: altoBoton,
+                  margenVertical: margenEncabezado,
                 ),
-              ),
-              if (esImporte)
-                BotonAccion(
-                  clave: 'teclado-borrar-todo',
-                  etiqueta: 'Borrar todo el campo (X)',
+                ColoredBox(
                   color: ColoresTeclado.barra,
-                  alto: altoBoton,
-                  onTap: () => _presionar(EntradaNumerica.teclaBorrarTodo),
-                  child: Text(
-                    'Borrar todo el campo (X)',
-                    style: _estiloEtiqueta,
+                  child: GridView(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(_espaciadoTeclas),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: _espaciadoTeclas,
+                      crossAxisSpacing: _espaciadoTeclas,
+                      mainAxisExtent: altoTecla,
+                    ),
+                    children: [
+                      for (final d in _digitos)
+                        _Tecla(
+                          clave: 'tecla-$d',
+                          etiqueta: 'Tecla $d',
+                          onTap: () => _presionar(d),
+                          child: Text(d),
+                        ),
+                      _Tecla(
+                        clave: 'tecla-borrar',
+                        etiqueta: 'Borrar dígito',
+                        onTap: () =>
+                            _presionar(EntradaNumerica.teclaBorrarDigito),
+                        child: const Icon(Icons.backspace_outlined),
+                      ),
+                      _Tecla(
+                        clave: 'tecla-0',
+                        etiqueta: 'Tecla 0',
+                        onTap: () => _presionar('0'),
+                        child: const Text('0'),
+                      ),
+                      if (esImporte)
+                        _Tecla(
+                          clave: 'tecla-punto',
+                          etiqueta: 'Punto decimal',
+                          onTap: () => _presionar(EntradaNumerica.teclaPunto),
+                          child: const Text('.'),
+                        )
+                      else
+                        _Tecla(
+                          clave: 'tecla-limpiar',
+                          etiqueta: 'Borrar todo el campo',
+                          onTap: () =>
+                              _presionar(EntradaNumerica.teclaBorrarTodo),
+                          child: const Text('X'),
+                        ),
+                    ],
                   ),
                 ),
-            ],
+                if (esImporte)
+                  BotonAccion(
+                    clave: 'teclado-borrar-todo',
+                    etiqueta: 'Borrar todo el campo (X)',
+                    color: ColoresTeclado.barra,
+                    alto: altoBoton,
+                    onTap: () => _presionar(EntradaNumerica.teclaBorrarTodo),
+                    child: Text(
+                      'Borrar todo el campo (X)',
+                      style: _estiloEtiqueta,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -201,6 +211,7 @@ class _Encabezado extends StatelessWidget {
                   peso: FontWeight.w600,
                   color: ColoresTeclado.texto,
                 ),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

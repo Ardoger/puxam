@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:puxam/theme/medidas.dart';
 import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/utils/entrada_numerica.dart';
 import 'package:puxam/widgets/campo_captura.dart';
@@ -165,6 +166,54 @@ void main() {
       await _montar(tester, EntradaNumerica.importe);
       await _teclear(tester, '1.5<<');
       expect(_valor(tester), '1');
+    });
+  });
+
+  group('tamano de teclas', () {
+    Future<void> montarEn(WidgetTester tester, Size tamano) async {
+      tester.view.physicalSize = tamano;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PuxamTema.claro,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: TecladoNumerico(
+                titulo: 'Total manual',
+                valor: '',
+                entrada: EntradaNumerica.importe,
+                onCambio: (_) {},
+                onListo: () {},
+                alturaMaxima: tamano.height * 0.45 - 16,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final tamano in const [Size(360, 740), Size(412, 915)]) {
+      testWidgets('teclas de al menos 48 dp en ${tamano.width}x${tamano.height}',
+          (tester) async {
+        await montarEn(tester, tamano);
+        expect(tester.takeException(), isNull);
+        final tecla = tester.getSize(find.byKey(const Key('tecla-5')));
+        expect(tecla.height, greaterThanOrEqualTo(Toques.minimo));
+        final teclado = tester.getSize(find.byType(TecladoNumerico));
+        expect(teclado.height, lessThanOrEqualTo(tamano.height * 0.45 - 16));
+      });
+    }
+
+    testWidgets('en pantalla baja usa modo compacto sin exceder el limite',
+        (tester) async {
+      await montarEn(tester, const Size(360, 600));
+      expect(tester.takeException(), isNull);
+      final tecla = tester.getSize(find.byKey(const Key('tecla-5')));
+      expect(tecla.height, lessThan(Toques.minimo));
+      final teclado = tester.getSize(find.byType(TecladoNumerico));
+      expect(teclado.height, lessThanOrEqualTo(600 * 0.45 - 16));
     });
   });
 
