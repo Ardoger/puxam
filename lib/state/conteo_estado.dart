@@ -203,9 +203,9 @@ class ConteoEstado extends ChangeNotifier {
     _monedasPorDenominacion = porDenominacion;
     _textoMonedasTotal = porDenominacion || origen.monedasTotalCentavos == 0
         ? ''
-        : _textoDe(origen.monedasTotalCentavos);
+        : Dinero.aTextoEntrada(origen.monedasTotalCentavos);
     final manual = origen.totalManualCentavos;
-    _textoManual = manual == null ? '' : _textoDe(manual);
+    _textoManual = manual == null ? '' : Dinero.aTextoEntrada(manual);
     _nota = origen.nota;
     _foco = null;
     _poner(mensajeCargado, TipoMensaje.exito);
@@ -270,7 +270,7 @@ class ConteoEstado extends ChangeNotifier {
     final nuevo = EntradaNumerica.importe.aplicar(texto, tecla);
     final centavos = Dinero.aCentavos(nuevo);
     if (centavos != null && centavos > ReglasConteo.maxImporteCentavos) {
-      return _textoDe(ReglasConteo.maxImporteCentavos);
+      return Dinero.aTextoEntrada(ReglasConteo.maxImporteCentavos);
     }
     return nuevo;
   }
@@ -278,12 +278,5 @@ class ConteoEstado extends ChangeNotifier {
   static int? _centavosDe(String texto) {
     final centavos = Dinero.aCentavos(texto);
     return centavos == null ? null : ReglasConteo.ajustarImporte(centavos);
-  }
-
-  static String _textoDe(int centavos) {
-    final enteros = centavos ~/ 100;
-    final fraccion = centavos % 100;
-    if (fraccion == 0) return '$enteros';
-    return '$enteros.${fraccion.toString().padLeft(2, '0')}';
   }
 }

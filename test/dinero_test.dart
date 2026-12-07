@@ -67,4 +67,17 @@ void main() {
       expect(Dinero.aCentavos('1.2.3'), isNull);
     });
   });
+
+  group('Dinero.aTextoEntrada', () {
+    test('omite decimales cuando son cero', () {
+      expect(Dinero.aTextoEntrada(0), '0');
+      expect(Dinero.aTextoEntrada(100000), '1000');
+    });
+
+    test('usa dos decimales cuando hay fraccion', () {
+      expect(Dinero.aTextoEntrada(151050), '1510.50');
+      expect(Dinero.aTextoEntrada(50), '0.50');
+      expect(Dinero.aTextoEntrada(999999999), '9999999.99');
+    });
+  });
 }

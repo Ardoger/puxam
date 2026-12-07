@@ -25,4 +25,11 @@ class Dinero {
     final decimales = partes.length > 1 ? partes[1].padRight(2, '0') : '00';
     return enteros * 100 + int.parse(decimales);
   }
+
+  static String aTextoEntrada(int centavos) {
+    final enteros = centavos ~/ 100;
+    final fraccion = centavos % 100;
+    if (fraccion == 0) return '$enteros';
+    return '$enteros.${fraccion.toString().padLeft(2, '0')}';
+  }
 }
