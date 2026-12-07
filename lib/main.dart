@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'repositories/conteo_repository.dart';
 import 'repositories/conteo_repository_sqlite.dart';
@@ -6,8 +7,9 @@ import 'screens/pantalla_conteo.dart';
 import 'services/base_datos.dart';
 import 'theme/puxam_tema.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(PuxamApp(
     repositorio: ConteoRepositorySqlite(() => BaseDatos.instancia.base),
   ));

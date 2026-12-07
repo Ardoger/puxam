@@ -20,6 +20,7 @@ class TecladoNumerico extends StatelessWidget {
     required this.entrada,
     required this.onCambio,
     required this.onListo,
+    this.alturaMaxima = double.infinity,
   });
 
   final String titulo;
@@ -27,6 +28,14 @@ class TecladoNumerico extends StatelessWidget {
   final EntradaNumerica entrada;
   final ValueChanged<String> onCambio;
   final VoidCallback onListo;
+  final double alturaMaxima;
+
+  static const double _umbralCompacto = 260;
+  static const double _altoCompacto = 32;
+  static const double _altoTeclaMinimo = 20;
+  static const double _altoTeclaMaximo = 56;
+  static const double _filasTeclas = 4;
+  static const double _margenGrid = 2;
 
   static const List<String> _digitos = [
     '1',
@@ -45,6 +54,16 @@ class TecladoNumerico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final esImporte = entrada.permitePunto;
+    final compacto = alturaMaxima < _umbralCompacto;
+    final altoBoton = compacto ? _altoCompacto : Toques.minimo;
+    final margenEncabezado = compacto ? Espacios.xxs / 2 : Espacios.sm;
+    final fijo = altoBoton +
+        2 * margenEncabezado +
+        _margenGrid +
+        (esImporte ? altoBoton : 0);
+    final altoTecla = ((alturaMaxima - fijo) / _filasTeclas)
+        .clamp(_altoTeclaMinimo, _altoTeclaMaximo)
+        .toDouble();
     return Semantics(
       container: true,
       label: 'Teclado numérico',
@@ -59,6 +78,8 @@ class TecladoNumerico extends StatelessWidget {
                 titulo: titulo,
                 valor: valor.isEmpty ? '0' : valor,
                 onListo: onListo,
+                altoBoton: altoBoton,
+                margenVertical: margenEncabezado,
               ),
               ColoredBox(
                 color: ColoresTeclado.barra,
@@ -66,12 +87,11 @@ class TecladoNumerico extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(1),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 1,
                     crossAxisSpacing: 1,
-                    mainAxisExtent: 56,
+                    mainAxisExtent: altoTecla,
                   ),
                   children: [
                     for (final d in _digitos)
@@ -117,7 +137,7 @@ class TecladoNumerico extends StatelessWidget {
                   clave: 'teclado-borrar-todo',
                   etiqueta: 'Borrar todo el campo (X)',
                   color: ColoresTeclado.barra,
-                  alto: Toques.minimo,
+                  alto: altoBoton,
                   onTap: () => _presionar(EntradaNumerica.teclaBorrarTodo),
                   child: Text(
                     'Borrar todo el campo (X)',
@@ -137,18 +157,22 @@ class _Encabezado extends StatelessWidget {
     required this.titulo,
     required this.valor,
     required this.onListo,
+    required this.altoBoton,
+    required this.margenVertical,
   });
 
   final String titulo;
   final String valor;
   final VoidCallback onListo;
+  final double altoBoton;
+  final double margenVertical;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: Espacios.lg,
-        vertical: Espacios.sm,
+        vertical: margenVertical,
       ),
       child: Row(
         children: [
@@ -185,7 +209,7 @@ class _Encabezado extends StatelessWidget {
             clave: 'teclado-listo',
             etiqueta: 'Listo',
             color: ColoresTeclado.texto.withValues(alpha: 0.2),
-            alto: Toques.minimo,
+            alto: altoBoton,
             ancho: Toques.minimo,
             radio: Radios.circularMd,
             onTap: onListo,
@@ -228,7 +252,7 @@ class _Tecla extends StatelessWidget {
         ),
         child: IconTheme(
           data: const IconThemeData(color: ColoresTeclado.texto),
-          child: child,
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
         ),
       ),
     );
