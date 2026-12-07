@@ -19,6 +19,27 @@ void main() {
     test('muestra el signo en negativos', () {
       expect(Dinero.formatear(-150), r'-$1.50');
     });
+
+    test('formatea un solo centavo', () {
+      expect(Dinero.formatear(1), r'$0.01');
+      expect(Dinero.formatear(-1), r'-$0.01');
+      expect(Dinero.formatear(99), r'$0.99');
+    });
+
+    test('agrupa en los limites de millares', () {
+      expect(Dinero.formatear(999), r'$9.99');
+      expect(Dinero.formatear(99900), r'$999.00');
+      expect(Dinero.formatear(99999), r'$999.99');
+      expect(Dinero.formatear(100000), r'$1,000.00');
+      expect(Dinero.formatear(-100000), r'-$1,000.00');
+    });
+
+    test('omite decimales en negativos y con millares', () {
+      expect(Dinero.formatear(-150, conDecimales: false), r'-$1');
+      expect(Dinero.formatear(-99, conDecimales: false), r'-$0');
+      expect(Dinero.formatear(100000, conDecimales: false), r'$1,000');
+      expect(Dinero.formatear(-123456789, conDecimales: false), r'-$1,234,567');
+    });
   });
 
   group('aCentavos', () {
@@ -29,6 +50,13 @@ void main() {
       expect(Dinero.aCentavos('.5'), 50);
       expect(Dinero.aCentavos('5.'), 500);
       expect(Dinero.aCentavos(r'$1,036.00'), 103600);
+    });
+
+    test('ignora espacios internos, varios separadores y signos repetidos', () {
+      expect(Dinero.aCentavos(' 1 036 . 50 '), 103650);
+      expect(Dinero.aCentavos('1,234,567.89'), 123456789);
+      expect(Dinero.aCentavos(r'$$1,036.00'), 103600);
+      expect(Dinero.aCentavos(r'$ $ 1 , 0 3 6'), 103600);
     });
 
     test('devuelve nulo con entradas invalidas o vacias', () {
