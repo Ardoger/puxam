@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/conteo.dart';
 import '../repositories/conteo_repository.dart';
+import '../utils/dinero.dart';
 import '../utils/entrada_numerica.dart';
 import '../utils/reglas_conteo.dart';
 
@@ -196,11 +197,13 @@ class ConteoEstado extends ChangeNotifier {
   }
 
   void cargarDeNuevo(Conteo origen) {
+    final porDenominacion = origen.monedasPorDenominacion;
     _billetes = _sinCeros(origen.billetes);
-    _monedas = _sinCeros(origen.monedas);
-    _monedasPorDenominacion = origen.monedasPorDenominacion;
-    _textoMonedasTotal =
-        origen.monedasTotalCentavos == 0 ? '' : _textoDe(origen.monedasTotalCentavos);
+    _monedas = porDenominacion ? _sinCeros(origen.monedas) : const {};
+    _monedasPorDenominacion = porDenominacion;
+    _textoMonedasTotal = porDenominacion || origen.monedasTotalCentavos == 0
+        ? ''
+        : _textoDe(origen.monedasTotalCentavos);
     final manual = origen.totalManualCentavos;
     _textoManual = manual == null ? '' : _textoDe(manual);
     _nota = origen.nota;
@@ -265,7 +268,7 @@ class ConteoEstado extends ChangeNotifier {
 
   static String _teclearImporte(String texto, String tecla) {
     final nuevo = EntradaNumerica.importe.aplicar(texto, tecla);
-    final centavos = _centavosSinTope(nuevo);
+    final centavos = Dinero.aCentavos(nuevo);
     if (centavos != null && centavos > ReglasConteo.maxImporteCentavos) {
       return _textoDe(ReglasConteo.maxImporteCentavos);
     }
@@ -273,16 +276,8 @@ class ConteoEstado extends ChangeNotifier {
   }
 
   static int? _centavosDe(String texto) {
-    final centavos = _centavosSinTope(texto);
+    final centavos = Dinero.aCentavos(texto);
     return centavos == null ? null : ReglasConteo.ajustarImporte(centavos);
-  }
-
-  static int? _centavosSinTope(String texto) {
-    if (texto.isEmpty) return null;
-    final punto = texto.indexOf('.');
-    final enteros = int.parse(punto < 0 ? texto : texto.substring(0, punto));
-    final decimales = punto < 0 ? '' : texto.substring(punto + 1);
-    return enteros * 100 + int.parse(decimales.padRight(2, '0'));
   }
 
   static String _textoDe(int centavos) {

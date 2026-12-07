@@ -492,11 +492,30 @@ void main() {
       expect(estado.conteo.totalMonedas, 1000);
     });
 
-    test('modo por importe conserva el importe', () {
+    test('modo por importe conserva el importe y vacia el mapa', () {
       estado.cargarDeNuevo(origen.copiarCon(monedasPorDenominacion: false));
       expect(estado.monedasPorDenominacion, isFalse);
       expect(estado.monedasTotalCentavos, 777);
       expect(estado.conteo.totalMonedas, 777);
+      expect(estado.monedas, isEmpty);
+      estado.cambiarModoMonedas(porDenominacion: true);
+      expect(estado.conteo.totalMonedas, 0);
+    });
+
+    test('modo por denominacion vacia el importe total', () {
+      estado.cargarDeNuevo(origen);
+      expect(estado.monedasTotalCentavos, 0);
+      expect(estado.textoMonedasTotal, '');
+      estado.cambiarModoMonedas(porDenominacion: false);
+      expect(estado.conteo.totalMonedas, 0);
+    });
+
+    test('guardar tras cargar no arrastra datos del modo inactivo', () async {
+      estado.cargarDeNuevo(origen);
+      await estado.guardar();
+      final guardado = repositorio.guardados.single;
+      expect(guardado.monedas, {500: 2});
+      expect(guardado.monedasTotalCentavos, 0);
     });
 
     test('manual nulo queda vacio y manual cero se conserva', () {
