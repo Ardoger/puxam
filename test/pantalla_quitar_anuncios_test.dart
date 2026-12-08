@@ -102,7 +102,7 @@ void main() {
     expect(entorno.compras.compras, 0);
     expect(
       tester.getSemantics(find.text(_noDisponible)),
-      containsSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
     );
   });
 
@@ -111,7 +111,7 @@ void main() {
     await _montarPantalla(tester);
     expect(
       tester.getSemantics(find.text(_quitar)),
-      containsSemantics(
+      isSemantics(
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,

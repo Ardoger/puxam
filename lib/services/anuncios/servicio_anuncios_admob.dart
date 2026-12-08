@@ -10,8 +10,8 @@ import 'servicio_consentimiento.dart';
 class ServicioAnunciosAdmob implements ServicioAnuncios {
   ServicioAnunciosAdmob(
     this._consentimiento, {
-    Future<void> Function() iniciarSdk = _iniciarSdkReal,
-  }) : _iniciarSdk = iniciarSdk;
+    this._iniciarSdk = _iniciarSdkReal,
+  });
 
   final ServicioConsentimiento _consentimiento;
   final Future<void> Function() _iniciarSdk;
@@ -59,8 +59,7 @@ class _BannerAdmobState extends State<_BannerAdmob> {
   }
 
   Future<void> _cargar() async {
-    final tamano =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+    final tamano = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(
       widget.ancho.truncate(),
     );
     if (!mounted || tamano == null) return;
