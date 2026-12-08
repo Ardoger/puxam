@@ -3,7 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:puxam/services/base_datos.dart';
 import 'package:puxam/state/conteo_estado.dart';
+import 'package:puxam/theme/puxam_tema.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+Widget appConScroll(Widget hijo) => MaterialApp(
+      theme: PuxamTema.claro,
+      home: Scaffold(body: SingleChildScrollView(child: hijo)),
+    );
 
 ConteoEstado estadoDe(WidgetTester tester) =>
     Provider.of<ConteoEstado>(tester.element(find.byType(Scaffold)),

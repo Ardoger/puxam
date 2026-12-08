@@ -2,15 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puxam/models/denominacion.dart';
 import 'package:puxam/theme/colores_fijos.dart';
-import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/utils/reglas_conteo.dart';
 import 'package:puxam/widgets/fila_denominacion.dart';
 import 'package:puxam/widgets/seccion_monedas.dart';
 
-Widget _app(Widget hijo) => MaterialApp(
-      theme: PuxamTema.claro,
-      home: Scaffold(body: SingleChildScrollView(child: hijo)),
-    );
+import 'ayudas_pantalla.dart';
 
 Widget _fila(
   Denominacion denominacion,
@@ -18,7 +14,7 @@ Widget _fila(
   List<int> cambios, {
   VoidCallback? alTocar,
 }) {
-  return _app(
+  return appConScroll(
     FilaDenominacion(
       denominacion: denominacion,
       cantidad: cantidad,
@@ -39,7 +35,7 @@ Widget _seccion({
   String importeTotal = '',
   List<String>? toques,
 }) {
-  return _app(
+  return appConScroll(
     SeccionMonedas(
       porPieza: porPieza,
       onCambioModo: (v) => modos?.add(v),

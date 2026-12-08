@@ -26,9 +26,7 @@ Future<void> _montar(
   ValueChanged<Conteo>? onCargar,
   ValueChanged<Conteo>? onEliminar,
 }) async {
-  tester.view.physicalSize = const Size(800, 3000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  configurarVista(tester, const Size(800, 3000));
   await tester.pumpWidget(MaterialApp(
     theme: PuxamTema.claro,
     home: Scaffold(
@@ -127,9 +125,7 @@ void main() {
 
   testWidgets('en la pantalla, cargar de nuevo llena el formulario y sube',
       (tester) async {
-    tester.view.physicalSize = const Size(800, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    configurarVista(tester, const Size(800, 1200));
     final repositorio = RepositorioFalso();
     repositorio.guardados.add(_conteo(1, manual: 358300, nota: 'Cierre'));
     await tester.pumpWidget(MaterialApp(
