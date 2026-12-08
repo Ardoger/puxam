@@ -27,17 +27,12 @@ Future<void> _montar(
   ValueChanged<Conteo>? onEliminar,
 }) async {
   configurarVista(tester, const Size(800, 3000));
-  await tester.pumpWidget(MaterialApp(
-    theme: PuxamTema.claro,
-    home: Scaffold(
-      body: SingleChildScrollView(
-        child: HistorialConteos(
-          estado: estado,
-          conteos: conteos,
-          onCargar: onCargar ?? (_) {},
-          onEliminar: onEliminar ?? (_) {},
-        ),
-      ),
+  await tester.pumpWidget(appConScroll(
+    HistorialConteos(
+      estado: estado,
+      conteos: conteos,
+      onCargar: onCargar ?? (_) {},
+      onEliminar: onEliminar ?? (_) {},
     ),
   ));
 }
