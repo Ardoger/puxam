@@ -7,15 +7,6 @@ class TraduccionCompra {
 
   final ResultadoCompra resultado;
   final bool completar;
-
-  @override
-  bool operator ==(Object other) =>
-      other is TraduccionCompra &&
-      other.resultado == resultado &&
-      other.completar == completar;
-
-  @override
-  int get hashCode => Object.hash(resultado, completar);
 }
 
 TraduccionCompra traducirEstadoCompra(
