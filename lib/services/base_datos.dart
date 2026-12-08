@@ -8,13 +8,21 @@ class TablaConteos {
   static const String fecha = 'fecha';
 }
 
+class TablaAjustes {
+  TablaAjustes._();
+
+  static const String nombre = 'ajustes';
+  static const String clave = 'clave';
+  static const String valor = 'valor';
+}
+
 class BaseDatos {
   BaseDatos._();
 
   static final BaseDatos instancia = BaseDatos._();
 
   static const String _archivo = 'puxam.db';
-  static const int version = 1;
+  static const int version = 2;
 
   Database? _base;
 
@@ -22,10 +30,37 @@ class BaseDatos {
 
   Future<Database> _abrir() async {
     final ruta = '${await getDatabasesPath()}/$_archivo';
-    return openDatabase(ruta, version: version, onCreate: crearEsquema);
+    return openDatabase(
+      ruta,
+      version: version,
+      onCreate: crearEsquema,
+      onUpgrade: actualizarEsquema,
+    );
   }
 
-  static Future<void> crearEsquema(Database base, int version) {
+  static Future<void> crearEsquema(Database base, int version) async {
+    await _crearConteos(base);
+    await _crearAjustes(base);
+  }
+
+  static Future<void> actualizarEsquema(
+    Database base,
+    int versionAnterior,
+    int versionNueva,
+  ) async {
+    if (versionAnterior < 2) await _crearAjustes(base);
+  }
+
+  static Future<void> _crearAjustes(Database base) {
+    return base.execute('''
+CREATE TABLE ${TablaAjustes.nombre} (
+  ${TablaAjustes.clave} TEXT PRIMARY KEY,
+  ${TablaAjustes.valor} TEXT NOT NULL
+)
+''');
+  }
+
+  static Future<void> _crearConteos(Database base) {
     return base.execute('''
 CREATE TABLE ${TablaConteos.nombre} (
   ${TablaConteos.id} INTEGER PRIMARY KEY AUTOINCREMENT,
