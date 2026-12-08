@@ -12,6 +12,8 @@ import 'services/anuncios/servicio_consentimiento.dart';
 import 'services/anuncios/servicio_consentimiento_ump.dart';
 import 'services/base_datos.dart';
 import 'services/compras/servicio_compras_play.dart';
+import 'services/enlaces/servicio_enlaces.dart';
+import 'services/enlaces/servicio_enlaces_url_launcher.dart';
 import 'state/monetizacion_estado.dart';
 import 'theme/puxam_tema.dart';
 
@@ -30,6 +32,7 @@ Future<void> main() async {
     anuncios: anuncios,
     monetizacion: monetizacion,
     consentimiento: consentimiento,
+    enlaces: ServicioEnlacesUrlLauncher(),
   ));
   if (!monetizacion.esPremium) {
     await anuncios.inicializar();
@@ -44,12 +47,14 @@ class PuxamApp extends StatelessWidget {
     this.anuncios,
     this.monetizacion,
     this.consentimiento,
+    this.enlaces,
   });
 
   final ConteoRepository repositorio;
   final ServicioAnuncios? anuncios;
   final MonetizacionEstado? monetizacion;
   final ServicioConsentimiento? consentimiento;
+  final ServicioEnlaces? enlaces;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +71,7 @@ class PuxamApp extends StatelessWidget {
           repositorio: repositorio,
           anuncios: anuncios,
           consentimiento: consentimiento,
+          enlaces: enlaces,
         ),
       ),
     );
