@@ -13,10 +13,10 @@ abstract final class ColoresDenominacion {
   static const Map<int, Color> _porCentavos = {
     100000: Color(0xFF6D28D9),
     50000: Color(0xFF2563EB),
-    20000: Color(0xFF16A34A),
+    20000: Color(0xFF15803D),
     10000: Color(0xFFE11D48),
-    5000: Color(0xFFD97706),
-    2000: Color(0xFF0284C7),
+    5000: Color(0xFFB8520A),
+    2000: Color(0xFF0273B0),
     1000: Color(0xFF92400E),
     500: Color(0xFF57534E),
     200: Color(0xFFA16207),

@@ -16,6 +16,8 @@ class BotonTexto extends StatelessWidget {
     this.radio = Radios.circularMd,
     this.borde,
     this.relleno = EdgeInsets.zero,
+    this.etiqueta,
+    this.expandido,
   });
 
   final String texto;
@@ -27,11 +29,14 @@ class BotonTexto extends StatelessWidget {
   final BorderRadius radio;
   final BorderSide? borde;
   final EdgeInsets relleno;
+  final String? etiqueta;
+  final bool? expandido;
 
   @override
   Widget build(BuildContext context) {
     return BotonAccion(
-      etiqueta: texto,
+      etiqueta: etiqueta ?? texto,
+      expandido: expandido,
       color: color,
       alto: Toques.minimo,
       radio: radio,

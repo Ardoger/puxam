@@ -12,6 +12,7 @@ class BotonAccion extends StatelessWidget {
     this.ancho = 0,
     this.radio,
     this.borde,
+    this.expandido,
   });
 
   final String etiqueta;
@@ -23,12 +24,14 @@ class BotonAccion extends StatelessWidget {
   final double ancho;
   final BorderRadius? radio;
   final BorderSide? borde;
+  final bool? expandido;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       label: etiqueta,
+      expanded: expandido,
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -43,7 +46,7 @@ class BotonAccion extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: alto, minWidth: ancho),
-            child: Center(child: child),
+            child: Center(widthFactor: 1, child: child),
           ),
         ),
       ),

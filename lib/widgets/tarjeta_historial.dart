@@ -36,7 +36,7 @@ class TarjetaHistorial extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _encabezado(colores)),
-              _etiqueta(colores),
+              Flexible(child: _etiqueta(colores)),
             ],
           ),
           const SizedBox(height: Espacios.sm),
@@ -55,7 +55,9 @@ class TarjetaHistorial extends StatelessWidget {
             style: Tipografia.estilo(EscalaTexto.xs, color: colores.tenue),
           ),
           const SizedBox(height: Espacios.md),
-          Row(
+          Wrap(
+            spacing: Espacios.sm,
+            runSpacing: Espacios.sm,
             children: [
               _boton(
                 texto: 'Cargar de nuevo',
@@ -64,12 +66,12 @@ class TarjetaHistorial extends StatelessWidget {
                 borde: BorderSide(color: colores.borde),
                 onTap: onCargar,
               ),
-              const SizedBox(width: Espacios.sm),
               _boton(
                 texto: 'Eliminar',
                 color: colores.maloFondo,
                 colorTexto: colores.malo,
                 onTap: onEliminar,
+                etiqueta: 'Eliminar conteo del ${FormatoFecha.corta(conteo.fecha)}',
               ),
             ],
           ),
@@ -172,6 +174,7 @@ class TarjetaHistorial extends StatelessWidget {
     required Color colorTexto,
     required VoidCallback onTap,
     BorderSide? borde,
+    String? etiqueta,
   }) {
     return BotonTexto(
       texto: texto,
@@ -181,6 +184,7 @@ class TarjetaHistorial extends StatelessWidget {
       peso: FontWeight.w600,
       radio: Radios.circularSm,
       borde: borde,
+      etiqueta: etiqueta,
       relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
       onTap: onTap,
     );

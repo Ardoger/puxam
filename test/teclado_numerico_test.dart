@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:puxam/theme/medidas.dart';
 import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/utils/entrada_numerica.dart';
 import 'package:puxam/widgets/campo_captura.dart';
 import 'package:puxam/widgets/teclado_numerico.dart';
+
+import 'ayudas_pantalla.dart';
 
 class _Banco extends StatefulWidget {
   const _Banco({required this.entrada, required this.titulo, this.alListo});
@@ -168,6 +171,52 @@ void main() {
     });
   });
 
+  group('tamano de teclas', () {
+    Future<void> montarEn(WidgetTester tester, Size tamano) async {
+      configurarVista(tester, tamano);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PuxamTema.claro,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: TecladoNumerico(
+                titulo: 'Total manual',
+                valor: '',
+                entrada: EntradaNumerica.importe,
+                onCambio: (_) {},
+                onListo: () {},
+                alturaMaxima: tamano.height * 0.45 - 16,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final tamano in const [Size(360, 740), Size(412, 915)]) {
+      testWidgets('teclas de al menos 48 dp en ${tamano.width}x${tamano.height}',
+          (tester) async {
+        await montarEn(tester, tamano);
+        expect(tester.takeException(), isNull);
+        final tecla = tester.getSize(find.byKey(const Key('tecla-5')));
+        expect(tecla.height, greaterThanOrEqualTo(Toques.minimo));
+        final teclado = tester.getSize(find.byType(TecladoNumerico));
+        expect(teclado.height, lessThanOrEqualTo(tamano.height * 0.45 - 16));
+      });
+    }
+
+    testWidgets('en pantalla baja usa modo compacto sin exceder el limite',
+        (tester) async {
+      await montarEn(tester, const Size(360, 600));
+      expect(tester.takeException(), isNull);
+      final tecla = tester.getSize(find.byKey(const Key('tecla-5')));
+      expect(tecla.height, lessThan(Toques.minimo));
+      final teclado = tester.getSize(find.byType(TecladoNumerico));
+      expect(teclado.height, lessThanOrEqualTo(600 * 0.45 - 16));
+    });
+  });
+
   group('listo y campo', () {
     testWidgets('Listo invoca el callback y quita el foco del campo',
         (tester) async {
@@ -217,7 +266,7 @@ void main() {
       expect(find.bySemanticsLabel('Tecla 0'), findsOneWidget);
       expect(find.bySemanticsLabel('Borrar dígito'), findsOneWidget);
       expect(find.bySemanticsLabel('Punto decimal'), findsOneWidget);
-      expect(find.bySemanticsLabel('Listo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cerrar teclado'), findsOneWidget);
       expect(find.bySemanticsLabel('Cantidad'), findsOneWidget);
       handle.dispose();
     });

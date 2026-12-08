@@ -26,6 +26,9 @@ class FormatoFecha {
     'dic',
   ];
 
+  static String corta(DateTime fecha) =>
+      '${fecha.day}/${fecha.month}/${fecha.year}';
+
   static String formatear(DateTime fecha) {
     final dia = _dias[fecha.weekday - 1];
     final mes = _meses[fecha.month - 1];
