@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
@@ -36,8 +37,13 @@ void main() {
   late ServicioComprasPlay servicio;
   late List<ResultadoCompra> resultados;
 
-  setUp(() {
+  setUpAll(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     InAppPurchase.instance;
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  setUp(() {
     plataforma = FakePlataformaCompras();
     InAppPurchasePlatform.instance = plataforma;
     servicio = ServicioComprasPlay();
