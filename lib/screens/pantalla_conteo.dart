@@ -331,8 +331,7 @@ class _VistaConteoState extends State<_VistaConteo> {
           _enfocar(estado, CampoFoco(TipoCampo.moneda, moneda.centavos)),
       onCambioCantidad: (moneda, cantidad) =>
           estado.fijarMoneda(moneda.centavos, cantidad),
-      totalPiezas:
-          estado.monedas.values.fold(0, (suma, cantidad) => suma + cantidad),
+      totalPiezas: estado.conteo.cantidadMonedas,
     );
   }
 
