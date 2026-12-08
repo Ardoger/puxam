@@ -12,6 +12,8 @@ import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
 import '../utils/dinero.dart';
+import 'pantalla_quitar_anuncios.dart';
+import '../widgets/aviso_mensaje.dart';
 import '../widgets/banda_diferencia.dart';
 import '../widgets/boton_texto.dart';
 import '../widgets/campo_nota.dart';
@@ -250,6 +252,7 @@ class _VistaConteoState extends State<_VistaConteo> {
                     ),
                   ),
                 ),
+              _botonQuitarAnuncios(colores),
               if (widget.consentimiento?.requiereOpcionesPrivacidad ?? false)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -262,6 +265,35 @@ class _VistaConteoState extends State<_VistaConteo> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _botonQuitarAnuncios(PuxamColores colores) {
+    final monetizacion = widget.monetizacion;
+    if (monetizacion == null) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: monetizacion,
+      builder: (context, _) {
+        if (monetizacion.esPremium) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: Espacios.xs),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: BotonTexto(
+              texto: 'Quitar anuncios',
+              color: colores.acento,
+              colorTexto: Theme.of(context).colorScheme.onPrimary,
+              estilo: EscalaTexto.sm,
+              peso: FontWeight.w600,
+              relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) =>
+                    PantallaQuitarAnuncios(monetizacion: monetizacion),
+              )),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -354,33 +386,9 @@ class _VistaConteoState extends State<_VistaConteo> {
   Widget _mensaje(ConteoEstado estado, PuxamColores colores) {
     final texto = estado.mensaje;
     if (texto == null) return const SizedBox.shrink();
-    final exito = estado.tipoMensaje == TipoMensaje.exito;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Espacios.md),
-      child: Semantics(
-        liveRegion: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: exito ? colores.okFondo : colores.maloFondo,
-            borderRadius: Radios.circularMd,
-            border: Border.all(color: exito ? colores.ok : colores.malo),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(Espacios.md),
-            child: SizedBox(
-              width: double.infinity,
-              child: Text(
-                texto,
-                style: Tipografia.estilo(
-                  EscalaTexto.sm,
-                  peso: FontWeight.w600,
-                  color: colores.texto,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return AvisoMensaje(
+      texto: texto,
+      exito: estado.tipoMensaje == TipoMensaje.exito,
     );
   }
 

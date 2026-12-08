@@ -24,11 +24,39 @@ class MonetizacionEstado extends ChangeNotifier {
 
   bool _liberado = false;
   bool _esPremium = false;
+  bool _productoDisponible = false;
   String? _mensaje;
 
   bool get esPremium => _esPremium;
   bool get anunciosVisibles => !_esPremium;
+  bool get productoDisponible => _productoDisponible;
   String? get mensaje => _mensaje;
+
+  void refrescar() {
+    if (!_liberado) notifyListeners();
+  }
+
+  Future<void> consultarProducto() async {
+    var disponible = false;
+    try {
+      disponible = await _compras.productoDisponible();
+    } catch (_) {}
+    if (_liberado) return;
+    _productoDisponible = disponible;
+    notifyListeners();
+  }
+
+  Future<void> comprar() => _ejecutar(_compras.comprar);
+
+  Future<void> restaurar() => _ejecutar(_compras.restaurar);
+
+  Future<void> _ejecutar(Future<void> Function() accion) async {
+    try {
+      await accion();
+    } catch (_) {
+      if (!_liberado) _publicarMensaje(mensajeError);
+    }
+  }
 
   Future<void> cargar() async {
     try {

@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 
 import 'repositories/conteo_repository.dart';
 import 'repositories/conteo_repository_sqlite.dart';
+import 'repositories/premium_repository_sqlite.dart';
 import 'screens/pantalla_conteo.dart';
 import 'services/anuncios/servicio_anuncios.dart';
 import 'services/anuncios/servicio_anuncios_admob.dart';
 import 'services/anuncios/servicio_consentimiento.dart';
 import 'services/anuncios/servicio_consentimiento_ump.dart';
 import 'services/base_datos.dart';
+import 'services/compras/servicio_compras_play.dart';
 import 'state/monetizacion_estado.dart';
 import 'theme/puxam_tema.dart';
 
@@ -17,12 +19,21 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final consentimiento = ServicioConsentimientoUmp();
   final anuncios = ServicioAnunciosAdmob(consentimiento);
-  await anuncios.inicializar();
+  final monetizacion = MonetizacionEstado(
+    PremiumRepositorySqlite(() => BaseDatos.instancia.base),
+    ServicioComprasPlay(),
+  );
+  await monetizacion.cargar();
   runApp(PuxamApp(
     repositorio: ConteoRepositorySqlite(() => BaseDatos.instancia.base),
     anuncios: anuncios,
+    monetizacion: monetizacion,
     consentimiento: consentimiento,
   ));
+  if (!monetizacion.esPremium) {
+    await anuncios.inicializar();
+    monetizacion.refrescar();
+  }
 }
 
 class PuxamApp extends StatelessWidget {
