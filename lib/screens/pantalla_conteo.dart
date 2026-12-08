@@ -6,6 +6,8 @@ import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
 import '../services/anuncios/servicio_anuncios.dart';
 import '../services/anuncios/servicio_consentimiento.dart';
+import '../services/enlaces/servicio_enlaces.dart';
+import '../services/enlaces/urls_puxam.dart';
 import '../state/conteo_estado.dart';
 import '../state/monetizacion_estado.dart';
 import '../theme/medidas.dart';
@@ -31,26 +33,33 @@ class PantallaConteo extends StatelessWidget {
     required this.repositorio,
     this.anuncios,
     this.consentimiento,
+    this.enlaces,
   });
 
   final ConteoRepository repositorio;
   final ServicioAnuncios? anuncios;
   final ServicioConsentimiento? consentimiento;
+  final ServicioEnlaces? enlaces;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ConteoEstado(repositorio)..cargarHistorial(),
-      child: _VistaConteo(anuncios: anuncios, consentimiento: consentimiento),
+      child: _VistaConteo(
+        anuncios: anuncios,
+        consentimiento: consentimiento,
+        enlaces: enlaces,
+      ),
     );
   }
 }
 
 class _VistaConteo extends StatefulWidget {
-  const _VistaConteo({this.anuncios, this.consentimiento});
+  const _VistaConteo({this.anuncios, this.consentimiento, this.enlaces});
 
   final ServicioAnuncios? anuncios;
   final ServicioConsentimiento? consentimiento;
+  final ServicioEnlaces? enlaces;
 
   @override
   State<_VistaConteo> createState() => _VistaConteoState();
@@ -243,18 +252,30 @@ class _VistaConteoState extends State<_VistaConteo> {
                   ),
                 ),
               _botonQuitarAnuncios(colores),
+              if (widget.enlaces != null)
+                _enlaceTexto('Política de privacidad', _abrirPolitica),
               if (widget.consentimiento?.requiereOpcionesPrivacidad ?? false)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: _abrirPrivacidad,
-                    child: const Text('Preferencias de privacidad'),
-                  ),
-                ),
+                _enlaceTexto('Preferencias de privacidad', _abrirPrivacidad),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _enlaceTexto(String texto, VoidCallback onPressed) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton(onPressed: onPressed, child: Text(texto)),
+    );
+  }
+
+  Future<void> _abrirPolitica() async {
+    final abierto =
+        await widget.enlaces?.abrir(UrlsPuxam.politicaPrivacidad) ?? false;
+    if (abierto || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('No se pudo abrir el enlace.')),
     );
   }
 

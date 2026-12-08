@@ -1,4 +1,4 @@
-# Puxam: Contador de billetes
+# Puxam: Contador de efectivo
 
 Aplicacion Android que cuenta billetes y monedas en el telefono, sin servidor propio.
 
