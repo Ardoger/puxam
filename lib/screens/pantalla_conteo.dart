@@ -4,11 +4,15 @@ import 'package:provider/provider.dart';
 import '../models/conteo.dart';
 import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
+import '../services/anuncios/servicio_anuncios.dart';
+import '../services/anuncios/servicio_consentimiento.dart';
 import '../state/conteo_estado.dart';
+import '../state/monetizacion_estado.dart';
 import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
 import '../utils/dinero.dart';
+import '../widgets/aviso_mensaje.dart';
 import '../widgets/banda_diferencia.dart';
 import '../widgets/boton_texto.dart';
 import '../widgets/campo_nota.dart';
@@ -19,23 +23,34 @@ import '../widgets/seccion_etiquetada.dart';
 import '../widgets/seccion_monedas.dart';
 import '../widgets/tarjetas_totales.dart';
 import '../widgets/teclado_numerico.dart';
+import 'pantalla_quitar_anuncios.dart';
 
 class PantallaConteo extends StatelessWidget {
-  const PantallaConteo({super.key, required this.repositorio});
+  const PantallaConteo({
+    super.key,
+    required this.repositorio,
+    this.anuncios,
+    this.consentimiento,
+  });
 
   final ConteoRepository repositorio;
+  final ServicioAnuncios? anuncios;
+  final ServicioConsentimiento? consentimiento;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ConteoEstado(repositorio)..cargarHistorial(),
-      child: const _VistaConteo(),
+      child: _VistaConteo(anuncios: anuncios, consentimiento: consentimiento),
     );
   }
 }
 
 class _VistaConteo extends StatefulWidget {
-  const _VistaConteo();
+  const _VistaConteo({this.anuncios, this.consentimiento});
+
+  final ServicioAnuncios? anuncios;
+  final ServicioConsentimiento? consentimiento;
 
   @override
   State<_VistaConteo> createState() => _VistaConteoState();
@@ -95,7 +110,7 @@ class _VistaConteoState extends State<_VistaConteo> {
               restricciones.maxHeight * _fraccionAlturaTeclado;
           return Column(
             children: [
-              const _EspacioBanner(),
+              _EspacioBanner(anuncios: widget.anuncios),
               Expanded(
                 child: ListView(
                   controller: _scroll,
@@ -227,11 +242,55 @@ class _VistaConteoState extends State<_VistaConteo> {
                     ),
                   ),
                 ),
+              _botonQuitarAnuncios(colores),
+              if (widget.consentimiento?.requiereOpcionesPrivacidad ?? false)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _abrirPrivacidad,
+                    child: const Text('Preferencias de privacidad'),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _botonQuitarAnuncios(PuxamColores colores) {
+    return Builder(
+      builder: (context) {
+        final monetizacion = context.watch<MonetizacionEstado?>();
+        if (monetizacion == null || monetizacion.esPremium) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: Espacios.xs),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: BotonTexto(
+              texto: 'Quitar anuncios',
+              color: colores.acento,
+              colorTexto: Theme.of(context).colorScheme.onPrimary,
+              estilo: EscalaTexto.sm,
+              peso: FontWeight.w600,
+              relleno: const EdgeInsets.symmetric(horizontal: Espacios.md),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const PantallaQuitarAnuncios(),
+              )),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _abrirPrivacidad() async {
+    try {
+      await widget.consentimiento?.mostrarOpcionesPrivacidad();
+    } catch (_) {}
+    if (mounted) setState(() {});
   }
 
   List<Widget> _billetes(ConteoEstado estado) {
@@ -316,33 +375,9 @@ class _VistaConteoState extends State<_VistaConteo> {
   Widget _mensaje(ConteoEstado estado, PuxamColores colores) {
     final texto = estado.mensaje;
     if (texto == null) return const SizedBox.shrink();
-    final exito = estado.tipoMensaje == TipoMensaje.exito;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Espacios.md),
-      child: Semantics(
-        liveRegion: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: exito ? colores.okFondo : colores.maloFondo,
-            borderRadius: Radios.circularMd,
-            border: Border.all(color: exito ? colores.ok : colores.malo),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(Espacios.md),
-            child: SizedBox(
-              width: double.infinity,
-              child: Text(
-                texto,
-                style: Tipografia.estilo(
-                  EscalaTexto.sm,
-                  peso: FontWeight.w600,
-                  color: colores.texto,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return AvisoMensaje(
+      texto: texto,
+      exito: estado.tipoMensaje == TipoMensaje.exito,
     );
   }
 
@@ -369,7 +404,7 @@ class _VistaConteoState extends State<_VistaConteo> {
             colorTexto: Theme.of(context).colorScheme.onPrimary,
             estilo: EscalaTexto.base,
             peso: FontWeight.w700,
-            onTap: guardando ? () {} : estado.guardar,
+            onTap: guardando ? null : estado.guardar,
           ),
         ),
       ],
@@ -378,16 +413,32 @@ class _VistaConteoState extends State<_VistaConteo> {
 }
 
 class _EspacioBanner extends StatelessWidget {
-  const _EspacioBanner();
+  const _EspacioBanner({this.anuncios});
 
-  static const double alto = 50;
+  final ServicioAnuncios? anuncios;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      key: Key('espacio-banner'),
-      height: alto,
+    final monetizacion = context.watch<MonetizacionEstado?>();
+    final servicio = anuncios;
+    final visible = monetizacion != null &&
+        monetizacion.anunciosVisibles &&
+        servicio != null &&
+        servicio.puedeSolicitarAnuncios;
+    return _contenedor(visible ? servicio : null);
+  }
+
+  Widget _contenedor(ServicioAnuncios? servicio) {
+    return SizedBox(
+      key: const Key('espacio-banner'),
       width: double.infinity,
+      height: servicio == null ? 0 : null,
+      child: servicio == null
+          ? null
+          : LayoutBuilder(
+              builder: (context, restricciones) =>
+                  servicio.construirBanner(restricciones.maxWidth),
+            ),
     );
   }
 }

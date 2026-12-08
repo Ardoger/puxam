@@ -25,7 +25,7 @@ class BotonTexto extends StatelessWidget {
   final Color colorTexto;
   final EscalaTexto estilo;
   final FontWeight peso;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final BorderRadius radio;
   final BorderSide? borde;
   final EdgeInsets relleno;
