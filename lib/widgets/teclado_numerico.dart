@@ -220,7 +220,7 @@ class _Encabezado extends StatelessWidget {
           ),
           BotonAccion(
             clave: 'teclado-listo',
-            etiqueta: 'Listo',
+            etiqueta: 'Cerrar teclado',
             color: ColoresTeclado.texto.withValues(alpha: 0.2),
             alto: altoBoton,
             ancho: Toques.minimo,

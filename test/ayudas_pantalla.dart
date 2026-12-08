@@ -43,3 +43,24 @@ Future<Database> abrirBaseEnMemoria() {
     ),
   );
 }
+
+void configurarVista(WidgetTester tester, Size tamano) {
+  tester.view.physicalSize = tamano;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> desplazarHasta(WidgetTester tester, Finder objetivo) async {
+  final lista = find.byType(Scrollable).first;
+  tester.state<ScrollableState>(lista).position.jumpTo(0);
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(objetivo, 100, scrollable: lista);
+  await tester.pumpAndSettle();
+}
+
+Future<void> enfocarConScroll(WidgetTester tester, String etiqueta) async {
+  final campo = find.bySemanticsLabel(etiqueta);
+  await desplazarHasta(tester, campo);
+  await tester.tap(campo);
+  await tester.pumpAndSettle();
+}

@@ -71,19 +71,13 @@ class TarjetaHistorial extends StatelessWidget {
                 color: colores.maloFondo,
                 colorTexto: colores.malo,
                 onTap: onEliminar,
-                etiqueta: 'Eliminar conteo del ${_fechaCorta(conteo.fecha)}',
+                etiqueta: 'Eliminar conteo del ${FormatoFecha.corta(conteo.fecha)}',
               ),
             ],
           ),
         ],
       ),
     );
-  }
-
-  static String _fechaCorta(DateTime f) {
-    final dia = f.day.toString().padLeft(2, '0');
-    final mes = f.month.toString().padLeft(2, '0');
-    return '$dia/$mes/${f.year}';
   }
 
   Widget _encabezado(PuxamColores colores) {

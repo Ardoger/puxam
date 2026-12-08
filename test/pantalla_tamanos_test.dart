@@ -5,6 +5,7 @@ import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/widgets/banda_diferencia.dart';
 import 'package:puxam/widgets/teclado_numerico.dart';
 
+import 'ayudas_pantalla.dart';
 import 'repositorio_falso.dart';
 
 const _tamanos = <String, Size>{
@@ -20,25 +21,12 @@ const _billetes20 = 'Cantidad de billetes de 20 pesos';
 const _importeMonedas = 'Importe total de monedas en pesos';
 
 Future<void> _montar(WidgetTester tester, Size tamano) async {
-  tester.view.physicalSize = tamano;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  configurarVista(tester, tamano);
   await tester.pumpWidget(MaterialApp(
     theme: PuxamTema.claro,
     home: PantallaConteo(repositorio: RepositorioFalso()),
   ));
   await tester.pump();
-}
-
-Future<void> _enfocar(WidgetTester tester, String etiqueta) async {
-  final campo = find.bySemanticsLabel(etiqueta);
-  final lista = find.byType(Scrollable).first;
-  tester.state<ScrollableState>(lista).position.jumpTo(0);
-  await tester.pumpAndSettle();
-  await tester.scrollUntilVisible(campo, 100, scrollable: lista);
-  await tester.pumpAndSettle();
-  await tester.tap(campo);
-  await tester.pumpAndSettle();
 }
 
 void _verificarVisible(WidgetTester tester, Finder objetivo) {
@@ -57,7 +45,7 @@ void main() {
           (tester) async {
         await _montar(tester, tamano);
         for (final etiqueta in [_billetes20, _importeMonedas, _totalManual]) {
-          await _enfocar(tester, etiqueta);
+          await enfocarConScroll(tester, etiqueta);
           expect(tester.takeException(), isNull);
           final teclado = tester.getRect(find.byType(TecladoNumerico));
           expect(teclado.height, lessThanOrEqualTo(tamano.height * 0.45));
@@ -68,7 +56,7 @@ void main() {
           (tester) async {
         await _montar(tester, tamano);
         for (final etiqueta in [_totalManual, _billetes1000, _billetes20]) {
-          await _enfocar(tester, etiqueta);
+          await enfocarConScroll(tester, etiqueta);
           expect(tester.takeException(), isNull);
           _verificarVisible(tester, find.bySemanticsLabel(etiqueta));
         }
@@ -77,7 +65,7 @@ void main() {
       testWidgets('la banda de diferencia es accesible con scroll',
           (tester) async {
         await _montar(tester, tamano);
-        await _enfocar(tester, _totalManual);
+        await enfocarConScroll(tester, _totalManual);
         await tester.scrollUntilVisible(
           find.byType(BandaDiferencia),
           100,

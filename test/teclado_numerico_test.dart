@@ -6,6 +6,8 @@ import 'package:puxam/utils/entrada_numerica.dart';
 import 'package:puxam/widgets/campo_captura.dart';
 import 'package:puxam/widgets/teclado_numerico.dart';
 
+import 'ayudas_pantalla.dart';
+
 class _Banco extends StatefulWidget {
   const _Banco({required this.entrada, required this.titulo, this.alListo});
 
@@ -171,9 +173,7 @@ void main() {
 
   group('tamano de teclas', () {
     Future<void> montarEn(WidgetTester tester, Size tamano) async {
-      tester.view.physicalSize = tamano;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      configurarVista(tester, tamano);
       await tester.pumpWidget(
         MaterialApp(
           theme: PuxamTema.claro,
@@ -266,7 +266,7 @@ void main() {
       expect(find.bySemanticsLabel('Tecla 0'), findsOneWidget);
       expect(find.bySemanticsLabel('Borrar dígito'), findsOneWidget);
       expect(find.bySemanticsLabel('Punto decimal'), findsOneWidget);
-      expect(find.bySemanticsLabel('Listo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cerrar teclado'), findsOneWidget);
       expect(find.bySemanticsLabel('Cantidad'), findsOneWidget);
       handle.dispose();
     });
