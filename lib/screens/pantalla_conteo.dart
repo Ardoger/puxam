@@ -418,7 +418,7 @@ class _EspacioBanner extends StatelessWidget {
     return SizedBox(
       key: const Key('espacio-banner'),
       width: double.infinity,
-      height: servicio == null ? 0 : ServicioAnuncios.alturaReservada,
+      height: servicio == null ? 0 : null,
       child: servicio == null
           ? null
           : LayoutBuilder(

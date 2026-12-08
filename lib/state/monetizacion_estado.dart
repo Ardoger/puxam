@@ -22,6 +22,7 @@ class MonetizacionEstado extends ChangeNotifier {
   final ServicioCompras _compras;
   late final StreamSubscription<ResultadoCompra> _suscripcion;
 
+  bool _liberado = false;
   bool _esPremium = false;
   String? _mensaje;
 
@@ -61,9 +62,11 @@ class MonetizacionEstado extends ChangeNotifier {
   Future<void> _activarPremium() async {
     try {
       await _repositorio.guardar(true);
+      if (_liberado) return;
       _esPremium = true;
       _mensaje = null;
     } catch (_) {
+      if (_liberado) return;
       _mensaje = mensajeErrorGuardar;
     }
     notifyListeners();
@@ -76,6 +79,7 @@ class MonetizacionEstado extends ChangeNotifier {
 
   @override
   void dispose() {
+    _liberado = true;
     _suscripcion.cancel();
     super.dispose();
   }

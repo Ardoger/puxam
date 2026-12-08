@@ -50,7 +50,10 @@ void main() {
   testWidgets('free con permiso muestra el banner reservado', (tester) async {
     await _montar(tester, FakeServicioAnuncios()..inicializado = true);
     expect(find.byKey(const Key('banner_falso')), findsOneWidget);
-    expect(_altoEspacio(tester), ServicioAnuncios.alturaReservada);
+    expect(_altoEspacio(tester),
+        greaterThanOrEqualTo(ServicioAnuncios.alturaReservada));
+    expect(_altoEspacio(tester),
+        tester.getSize(find.byKey(const Key('banner_falso'))).height);
   });
 
   testWidgets('premium no ocupa espacio ni pide el banner', (tester) async {

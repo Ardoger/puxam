@@ -12,5 +12,9 @@ class FakeServicioAnuncios implements ServicioAnuncios {
 
   @override
   Widget construirBanner(double anchoDisponible) =>
-      SizedBox(key: const Key('banner_falso'), width: anchoDisponible);
+      SizedBox(
+        key: const Key('banner_falso'),
+        width: anchoDisponible,
+        height: ServicioAnuncios.alturaReservada + 6,
+      );
 }

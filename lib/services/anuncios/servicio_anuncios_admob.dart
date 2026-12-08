@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -78,18 +80,25 @@ class _BannerAdmobState extends State<_BannerAdmob> {
   @override
   Widget build(BuildContext context) {
     final anuncio = _anuncio;
+    if (!_cargado || anuncio == null) {
+      return const SizedBox(
+        width: double.infinity,
+        height: ServicioAnuncios.alturaReservada,
+      );
+    }
     return SizedBox(
       width: double.infinity,
-      height: ServicioAnuncios.alturaReservada,
-      child: _cargado && anuncio != null
-          ? Center(
-              child: SizedBox(
-                width: anuncio.size.width.toDouble(),
-                height: anuncio.size.height.toDouble(),
-                child: AdWidget(ad: anuncio),
-              ),
-            )
-          : null,
+      height: max(
+        ServicioAnuncios.alturaReservada,
+        anuncio.size.height.toDouble(),
+      ),
+      child: Center(
+        child: SizedBox(
+          width: anuncio.size.width.toDouble(),
+          height: anuncio.size.height.toDouble(),
+          child: AdWidget(ad: anuncio),
+        ),
+      ),
     );
   }
 }
