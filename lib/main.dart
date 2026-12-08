@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import 'repositories/conteo_repository.dart';
 import 'repositories/conteo_repository_sqlite.dart';
@@ -52,16 +53,20 @@ class PuxamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Puxam',
-      theme: PuxamTema.claro,
-      darkTheme: PuxamTema.oscuro,
-      themeMode: ThemeMode.system,
-      home: PantallaConteo(
-        repositorio: repositorio,
-        anuncios: anuncios,
-        monetizacion: monetizacion,
-        consentimiento: consentimiento,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<MonetizacionEstado?>.value(value: monetizacion),
+      ],
+      child: MaterialApp(
+        title: 'Puxam',
+        theme: PuxamTema.claro,
+        darkTheme: PuxamTema.oscuro,
+        themeMode: ThemeMode.system,
+        home: PantallaConteo(
+          repositorio: repositorio,
+          anuncios: anuncios,
+          consentimiento: consentimiento,
+        ),
       ),
     );
   }

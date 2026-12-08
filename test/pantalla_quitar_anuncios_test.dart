@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:puxam/main.dart';
 import 'package:puxam/screens/pantalla_conteo.dart';
 import 'package:puxam/screens/pantalla_quitar_anuncios.dart';
@@ -44,22 +45,28 @@ Future<_Entorno> _montarPantalla(
   bool disponible = true,
 }) async {
   final entorno = await _crear(tester, premium: premium, disponible: disponible);
-  await tester.pumpWidget(MaterialApp(
-    theme: PuxamTema.claro,
-    home: PantallaQuitarAnuncios(monetizacion: entorno.monetizacion),
+  await tester.pumpWidget(_conProvider(
+    entorno,
+    const PantallaQuitarAnuncios(),
   ));
   await tester.pump();
   return entorno;
 }
 
+Widget _conProvider(_Entorno entorno, Widget home) {
+  return ChangeNotifierProvider<MonetizacionEstado?>.value(
+    value: entorno.monetizacion,
+    child: MaterialApp(theme: PuxamTema.claro, home: home),
+  );
+}
+
 Future<_Entorno> _montarConteo(WidgetTester tester, {bool premium = false}) async {
   final entorno = await _crear(tester, premium: premium);
-  await tester.pumpWidget(MaterialApp(
-    theme: PuxamTema.claro,
-    home: PantallaConteo(
+  await tester.pumpWidget(_conProvider(
+    entorno,
+    PantallaConteo(
       repositorio: RepositorioFalso(),
       anuncios: FakeServicioAnuncios()..inicializado = true,
-      monetizacion: entorno.monetizacion,
     ),
   ));
   await tester.pump();
@@ -93,6 +100,40 @@ void main() {
     expect(find.text(_quitar), findsNothing);
     await tocarTexto(tester, _noDisponible);
     expect(entorno.compras.compras, 0);
+    expect(
+      tester.getSemantics(find.text(_noDisponible)),
+      containsSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+    );
+  });
+
+  testWidgets('con producto el boton de compra esta habilitado en semantica',
+      (tester) async {
+    await _montarPantalla(tester);
+    expect(
+      tester.getSemantics(find.text(_quitar)),
+      containsSemantics(
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+  });
+
+  testWidgets('un mensaje viejo se limpia al reabrir la pantalla',
+      (tester) async {
+    final entorno = await _montarPantalla(tester);
+    entorno.compras.emitir(ResultadoCompra.cancelado);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(MonetizacionEstado.mensajeCancelado), findsOneWidget);
+    await tester.pumpWidget(_conProvider(entorno, const SizedBox()));
+    await tester.pumpWidget(
+      _conProvider(entorno, const PantallaQuitarAnuncios()),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(MonetizacionEstado.mensajeCancelado), findsNothing);
   });
 
   testWidgets('muestra los mensajes de cancelado, pendiente y error',

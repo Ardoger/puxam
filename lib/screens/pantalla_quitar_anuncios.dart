@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../state/monetizacion_estado.dart';
 import '../theme/medidas.dart';
@@ -8,9 +9,7 @@ import '../widgets/aviso_mensaje.dart';
 import '../widgets/boton_texto.dart';
 
 class PantallaQuitarAnuncios extends StatefulWidget {
-  const PantallaQuitarAnuncios({super.key, required this.monetizacion});
-
-  final MonetizacionEstado monetizacion;
+  const PantallaQuitarAnuncios({super.key});
 
   @override
   State<PantallaQuitarAnuncios> createState() => _PantallaQuitarAnunciosState();
@@ -23,12 +22,18 @@ class _PantallaQuitarAnunciosState extends State<PantallaQuitarAnuncios> {
   @override
   void initState() {
     super.initState();
-    widget.monetizacion.consultarProducto();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final monetizacion = context.read<MonetizacionEstado?>();
+      monetizacion?.limpiarMensaje();
+      monetizacion?.consultarProducto();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final colores = PuxamColores.de(context);
+    final monetizacion = context.watch<MonetizacionEstado?>();
     return Scaffold(
       backgroundColor: colores.fondo,
       appBar: AppBar(
@@ -37,19 +42,21 @@ class _PantallaQuitarAnunciosState extends State<PantallaQuitarAnuncios> {
         title: const Text('Puxam sin anuncios'),
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: widget.monetizacion,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsets.all(Espacios.lg),
-            children: _contenido(context, colores),
-          ),
+        child: ListView(
+          padding: const EdgeInsets.all(Espacios.lg),
+          children: monetizacion == null
+              ? const []
+              : _contenido(context, colores, monetizacion),
         ),
       ),
     );
   }
 
-  List<Widget> _contenido(BuildContext context, PuxamColores colores) {
-    final monetizacion = widget.monetizacion;
+  List<Widget> _contenido(
+    BuildContext context,
+    PuxamColores colores,
+    MonetizacionEstado monetizacion,
+  ) {
     final mensaje = monetizacion.mensaje;
     return [
       Text(
@@ -59,7 +66,7 @@ class _PantallaQuitarAnunciosState extends State<PantallaQuitarAnuncios> {
       const SizedBox(height: Espacios.xl),
       if (mensaje != null) AvisoMensaje(texto: mensaje, exito: false),
       if (!monetizacion.esPremium) ...[
-        _botonCompra(context, colores),
+        _botonCompra(context, colores, monetizacion),
         const SizedBox(height: Espacios.md),
       ],
       BotonTexto(
@@ -74,8 +81,11 @@ class _PantallaQuitarAnunciosState extends State<PantallaQuitarAnuncios> {
     ];
   }
 
-  Widget _botonCompra(BuildContext context, PuxamColores colores) {
-    final monetizacion = widget.monetizacion;
+  Widget _botonCompra(
+    BuildContext context,
+    PuxamColores colores,
+    MonetizacionEstado monetizacion,
+  ) {
     final disponible = monetizacion.productoDisponible;
     return BotonTexto(
       texto: disponible ? 'Quitar anuncios' : 'Compra no disponible por ahora',
@@ -83,7 +93,7 @@ class _PantallaQuitarAnunciosState extends State<PantallaQuitarAnuncios> {
       colorTexto: Theme.of(context).colorScheme.onPrimary,
       estilo: EscalaTexto.base,
       peso: FontWeight.w700,
-      onTap: disponible ? monetizacion.comprar : () {},
+      onTap: disponible ? monetizacion.comprar : null,
     );
   }
 }

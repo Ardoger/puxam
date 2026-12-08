@@ -51,6 +51,7 @@ class MonetizacionEstado extends ChangeNotifier {
   Future<void> restaurar() => _ejecutar(_compras.restaurar);
 
   Future<void> _ejecutar(Future<void> Function() accion) async {
+    limpiarMensaje();
     try {
       await accion();
     } catch (_) {

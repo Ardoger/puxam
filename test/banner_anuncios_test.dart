@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:puxam/screens/pantalla_conteo.dart';
 import 'package:puxam/services/anuncios/ids_anuncios.dart';
 import 'package:puxam/services/anuncios/servicio_anuncios.dart';
@@ -32,14 +33,18 @@ Future<void> _montar(
       MonetizacionEstado(FakePremiumRepository(premium), FakeServicioCompras());
   addTearDown(monetizacion.dispose);
   await monetizacion.cargar();
-  await tester.pumpWidget(MaterialApp(
-    theme: PuxamTema.claro,
-    home: PantallaConteo(
-      repositorio: RepositorioFalso(),
-      anuncios: anuncios,
-      monetizacion: monetizacion,
+  await tester.pumpWidget(
+    ChangeNotifierProvider<MonetizacionEstado?>.value(
+      value: monetizacion,
+      child: MaterialApp(
+        theme: PuxamTema.claro,
+        home: PantallaConteo(
+          repositorio: RepositorioFalso(),
+          anuncios: anuncios,
+        ),
+      ),
     ),
-  ));
+  );
   await tester.pump();
 }
 

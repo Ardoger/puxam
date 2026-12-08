@@ -17,7 +17,7 @@ class BotonAccion extends StatelessWidget {
 
   final String etiqueta;
   final Color color;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
   final String? clave;
   final double alto;
@@ -31,6 +31,7 @@ class BotonAccion extends StatelessWidget {
     return Semantics(
       button: true,
       label: etiqueta,
+      enabled: onTap != null,
       expanded: expandido,
       excludeSemantics: true,
       onTap: onTap,
