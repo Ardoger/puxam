@@ -5,6 +5,7 @@ import '../models/conteo.dart';
 import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
 import '../services/anuncios/servicio_anuncios.dart';
+import '../services/anuncios/servicio_consentimiento.dart';
 import '../state/conteo_estado.dart';
 import '../state/monetizacion_estado.dart';
 import '../theme/medidas.dart';
@@ -28,26 +29,33 @@ class PantallaConteo extends StatelessWidget {
     required this.repositorio,
     this.anuncios,
     this.monetizacion,
+    this.consentimiento,
   });
 
   final ConteoRepository repositorio;
   final ServicioAnuncios? anuncios;
   final MonetizacionEstado? monetizacion;
+  final ServicioConsentimiento? consentimiento;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ConteoEstado(repositorio)..cargarHistorial(),
-      child: _VistaConteo(anuncios: anuncios, monetizacion: monetizacion),
+      child: _VistaConteo(
+        anuncios: anuncios,
+        monetizacion: monetizacion,
+        consentimiento: consentimiento,
+      ),
     );
   }
 }
 
 class _VistaConteo extends StatefulWidget {
-  const _VistaConteo({this.anuncios, this.monetizacion});
+  const _VistaConteo({this.anuncios, this.monetizacion, this.consentimiento});
 
   final ServicioAnuncios? anuncios;
   final MonetizacionEstado? monetizacion;
+  final ServicioConsentimiento? consentimiento;
 
   @override
   State<_VistaConteo> createState() => _VistaConteoState();
@@ -242,11 +250,24 @@ class _VistaConteoState extends State<_VistaConteo> {
                     ),
                   ),
                 ),
+              if (widget.consentimiento?.requiereOpcionesPrivacidad ?? false)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _abrirPrivacidad,
+                    child: const Text('Preferencias de privacidad'),
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _abrirPrivacidad() async {
+    await widget.consentimiento?.mostrarOpcionesPrivacidad();
+    if (mounted) setState(() {});
   }
 
   List<Widget> _billetes(ConteoEstado estado) {

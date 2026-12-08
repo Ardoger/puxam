@@ -6,6 +6,8 @@ import 'repositories/conteo_repository_sqlite.dart';
 import 'screens/pantalla_conteo.dart';
 import 'services/anuncios/servicio_anuncios.dart';
 import 'services/anuncios/servicio_anuncios_admob.dart';
+import 'services/anuncios/servicio_consentimiento.dart';
+import 'services/anuncios/servicio_consentimiento_ump.dart';
 import 'services/base_datos.dart';
 import 'state/monetizacion_estado.dart';
 import 'theme/puxam_tema.dart';
@@ -13,11 +15,13 @@ import 'theme/puxam_tema.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  final anuncios = ServicioAnunciosAdmob();
+  final consentimiento = ServicioConsentimientoUmp();
+  final anuncios = ServicioAnunciosAdmob(consentimiento);
   await anuncios.inicializar();
   runApp(PuxamApp(
     repositorio: ConteoRepositorySqlite(() => BaseDatos.instancia.base),
     anuncios: anuncios,
+    consentimiento: consentimiento,
   ));
 }
 
@@ -27,11 +31,13 @@ class PuxamApp extends StatelessWidget {
     required this.repositorio,
     this.anuncios,
     this.monetizacion,
+    this.consentimiento,
   });
 
   final ConteoRepository repositorio;
   final ServicioAnuncios? anuncios;
   final MonetizacionEstado? monetizacion;
+  final ServicioConsentimiento? consentimiento;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,7 @@ class PuxamApp extends StatelessWidget {
         repositorio: repositorio,
         anuncios: anuncios,
         monetizacion: monetizacion,
+        consentimiento: consentimiento,
       ),
     );
   }

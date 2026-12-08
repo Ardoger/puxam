@@ -33,16 +33,19 @@ Future<void> tocarTexto(WidgetTester tester, String texto,
   await tester.pump();
 }
 
-Future<Database> abrirBaseEnMemoria() {
+Future<Database> abrirActual(String ruta) {
   sqfliteFfiInit();
   return databaseFactoryFfi.openDatabase(
-    inMemoryDatabasePath,
+    ruta,
     options: OpenDatabaseOptions(
       version: BaseDatos.version,
       onCreate: BaseDatos.crearEsquema,
+      onUpgrade: BaseDatos.actualizarEsquema,
     ),
   );
 }
+
+Future<Database> abrirBaseEnMemoria() => abrirActual(inMemoryDatabasePath);
 
 void configurarVista(WidgetTester tester, Size tamano) {
   tester.view.physicalSize = tamano;

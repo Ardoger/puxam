@@ -6,6 +6,8 @@ import 'package:puxam/repositories/premium_repository_sqlite.dart';
 import 'package:puxam/services/base_datos.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'ayudas_pantalla.dart';
+
 Future<Database> abrirV1(String ruta) {
   return databaseFactoryFfi.openDatabase(
     ruta,
@@ -23,17 +25,6 @@ CREATE TABLE conteos (
   nota TEXT NOT NULL
 )
 '''),
-    ),
-  );
-}
-
-Future<Database> abrirActual(String ruta) {
-  return databaseFactoryFfi.openDatabase(
-    ruta,
-    options: OpenDatabaseOptions(
-      version: BaseDatos.version,
-      onCreate: BaseDatos.crearEsquema,
-      onUpgrade: BaseDatos.actualizarEsquema,
     ),
   );
 }

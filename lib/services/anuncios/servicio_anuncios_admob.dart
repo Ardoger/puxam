@@ -5,14 +5,30 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ids_anuncios.dart';
 import 'servicio_anuncios.dart';
+import 'servicio_consentimiento.dart';
 
 class ServicioAnunciosAdmob implements ServicioAnuncios {
+  ServicioAnunciosAdmob(
+    this._consentimiento, {
+    Future<void> Function() iniciarSdk = _iniciarSdkReal,
+  }) : _iniciarSdk = iniciarSdk;
+
+  final ServicioConsentimiento _consentimiento;
+  final Future<void> Function() _iniciarSdk;
   bool _inicializado = false;
+
+  static Future<void> _iniciarSdkReal() => MobileAds.instance.initialize();
 
   @override
   Future<void> inicializar() async {
-    await MobileAds.instance.initialize();
-    _inicializado = true;
+    try {
+      await _consentimiento.solicitar();
+      if (!_consentimiento.puedeSolicitarAnuncios) return;
+      await _iniciarSdk();
+      _inicializado = true;
+    } catch (_) {
+      _inicializado = false;
+    }
   }
 
   @override
