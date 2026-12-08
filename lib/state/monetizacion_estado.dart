@@ -1,0 +1,82 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../repositories/premium_repository.dart';
+import '../services/compras/servicio_compras.dart';
+
+class MonetizacionEstado extends ChangeNotifier {
+  MonetizacionEstado(this._repositorio, this._compras) {
+    _suscripcion = _compras.resultados.listen(_alResultado);
+  }
+
+  static const String mensajeCancelado = 'La compra fue cancelada.';
+  static const String mensajePendiente =
+      'La compra está pendiente de confirmación.';
+  static const String mensajeError =
+      'No se pudo completar la compra: inténtalo de nuevo.';
+  static const String mensajeErrorGuardar =
+      'No se pudo guardar la compra en este dispositivo.';
+
+  final PremiumRepository _repositorio;
+  final ServicioCompras _compras;
+  late final StreamSubscription<ResultadoCompra> _suscripcion;
+
+  bool _esPremium = false;
+  String? _mensaje;
+
+  bool get esPremium => _esPremium;
+  bool get anunciosVisibles => !_esPremium;
+  String? get mensaje => _mensaje;
+
+  Future<void> cargar() async {
+    try {
+      _esPremium = await _repositorio.leer();
+    } catch (_) {
+      _esPremium = false;
+    }
+    notifyListeners();
+  }
+
+  void limpiarMensaje() {
+    if (_mensaje == null) return;
+    _mensaje = null;
+    notifyListeners();
+  }
+
+  Future<void> _alResultado(ResultadoCompra resultado) async {
+    switch (resultado) {
+      case ResultadoCompra.comprado:
+      case ResultadoCompra.restaurado:
+        await _activarPremium();
+      case ResultadoCompra.cancelado:
+        _publicarMensaje(mensajeCancelado);
+      case ResultadoCompra.pendiente:
+        _publicarMensaje(mensajePendiente);
+      case ResultadoCompra.error:
+        _publicarMensaje(mensajeError);
+    }
+  }
+
+  Future<void> _activarPremium() async {
+    try {
+      await _repositorio.guardar(true);
+      _esPremium = true;
+      _mensaje = null;
+    } catch (_) {
+      _mensaje = mensajeErrorGuardar;
+    }
+    notifyListeners();
+  }
+
+  void _publicarMensaje(String mensaje) {
+    _mensaje = mensaje;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _suscripcion.cancel();
+    super.dispose();
+  }
+}
