@@ -15,6 +15,9 @@ class Dinero {
         : '$signo\$$enteros';
   }
 
+  static String formatearConSigno(int centavos) =>
+      centavos < 0 ? formatear(centavos) : '+${formatear(centavos)}';
+
   static String formatearDenominacion(int centavos) =>
       formatear(centavos, conDecimales: centavos % 100 != 0);
 

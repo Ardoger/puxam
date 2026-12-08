@@ -110,12 +110,12 @@ class TarjetaHistorial extends StatelessWidget {
       EstadoDiferencia.sinComparar => (null, colores.tenue, colores.superficie),
       EstadoDiferencia.cuadra => ('Cuadró', colores.ok, colores.okFondo),
       EstadoDiferencia.sobrante => (
-          'Sobrante +${Dinero.formatear(diferencia)}',
+          'Sobrante ${Dinero.formatearConSigno(diferencia)}',
           colores.aviso,
           colores.avisoFondo,
         ),
       EstadoDiferencia.faltante => (
-          'Faltante -${Dinero.formatear(diferencia.abs())}',
+          'Faltante ${Dinero.formatearConSigno(diferencia)}',
           colores.malo,
           colores.maloFondo,
         ),

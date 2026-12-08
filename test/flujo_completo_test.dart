@@ -36,9 +36,7 @@ void main() {
 
   testWidgets('flujo completo: contar, guardar, cargar de nuevo y eliminar',
       (tester) async {
-    tester.view.physicalSize = const Size(800, 4000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    configurarVista(tester, const Size(800, 4000));
 
     await tester.pumpWidget(
         PuxamApp(repositorio: ConteoRepositorySqlite(() async => base)));

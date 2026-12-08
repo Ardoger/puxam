@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puxam/theme/puxam_colores.dart';
-import 'package:puxam/theme/puxam_tema.dart';
 import 'package:puxam/widgets/banda_diferencia.dart';
 import 'package:puxam/widgets/renglon_total_contado.dart';
 import 'package:puxam/widgets/tarjetas_totales.dart';
 
-Widget _app(Widget hijo) => MaterialApp(
-      theme: PuxamTema.claro,
-      home: Scaffold(body: SingleChildScrollView(child: hijo)),
-    );
+import 'ayudas_pantalla.dart';
 
-Widget _banda(int contado, int? manual) => _app(
+Widget _banda(int contado, int? manual) => appConScroll(
       BandaDiferencia(
         contadoCentavos: contado,
         manualCentavos: manual,
@@ -32,7 +28,7 @@ Color _fondoBanda(WidgetTester tester) {
 void main() {
   group('TarjetaTotalContado', () {
     testWidgets('plural sin monedas', (tester) async {
-      await tester.pumpWidget(_app(const TarjetaTotalContado(
+      await tester.pumpWidget(appConScroll(const TarjetaTotalContado(
         totalCentavos: 150000,
         totalPiezas: 3,
         monedasCentavos: 0,
@@ -43,7 +39,7 @@ void main() {
     });
 
     testWidgets('singular con monedas', (tester) async {
-      await tester.pumpWidget(_app(const TarjetaTotalContado(
+      await tester.pumpWidget(appConScroll(const TarjetaTotalContado(
         totalCentavos: 108300,
         totalPiezas: 1,
         monedasCentavos: 8300,
@@ -52,7 +48,7 @@ void main() {
     });
 
     testWidgets('cero billetes en plural', (tester) async {
-      await tester.pumpWidget(_app(const TarjetaTotalContado(
+      await tester.pumpWidget(appConScroll(const TarjetaTotalContado(
         totalCentavos: 0,
         totalPiezas: 0,
         monedasCentavos: 0,
@@ -66,7 +62,7 @@ void main() {
         (tester) async {
       final handle = tester.ensureSemantics();
       var toques = 0;
-      await tester.pumpWidget(_app(TarjetaTotalManual(
+      await tester.pumpWidget(appConScroll(TarjetaTotalManual(
         valor: '',
         enFoco: false,
         onTap: () => toques++,
@@ -93,7 +89,7 @@ void main() {
     });
 
     testWidgets('muestra el valor con prefijo', (tester) async {
-      await tester.pumpWidget(_app(TarjetaTotalManual(
+      await tester.pumpWidget(appConScroll(TarjetaTotalManual(
         valor: '1500.5',
         enFoco: true,
         onTap: () {},
@@ -163,7 +159,7 @@ void main() {
   });
 
   testWidgets('RenglonTotalContado muestra titulo e importe', (tester) async {
-    await tester.pumpWidget(_app(
+    await tester.pumpWidget(appConScroll(
       const RenglonTotalContado(totalCentavos: 1234567),
     ));
     expect(find.text('Total contado'), findsOneWidget);

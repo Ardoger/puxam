@@ -44,8 +44,9 @@ class Conteo {
 
   int get totalBilletes => _sumar(billetes);
 
-  int get cantidadBilletes =>
-      billetes.values.fold(0, (suma, cantidad) => suma + cantidad);
+  int get cantidadBilletes => _contar(billetes);
+
+  int get cantidadMonedas => _contar(monedas);
 
   int get totalMonedas =>
       monedasPorDenominacion ? _sumar(monedas) : monedasTotalCentavos;
@@ -96,6 +97,9 @@ class Conteo {
       'nota': nota,
     };
   }
+
+  static int _contar(Map<int, int> cantidades) =>
+      cantidades.values.fold(0, (suma, cantidad) => suma + cantidad);
 
   static int _sumar(Map<int, int> cantidades) => cantidades.entries
       .fold(0, (suma, e) => suma + e.key * e.value);

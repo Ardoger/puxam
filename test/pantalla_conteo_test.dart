@@ -16,9 +16,7 @@ import 'ayudas_pantalla.dart';
 import 'repositorio_falso.dart';
 
 Future<RepositorioFalso> _montar(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(800, 3000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  configurarVista(tester, const Size(800, 3000));
   final repositorio = RepositorioFalso();
   await tester.pumpWidget(MaterialApp(
     theme: PuxamTema.claro,

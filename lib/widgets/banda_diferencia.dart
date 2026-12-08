@@ -84,13 +84,13 @@ class BandaDiferencia extends StatelessWidget {
       EstadoDiferencia.sobrante => (
           'Sobrante',
           colores.aviso,
-          '+${Dinero.formatear(diferencia)}',
+          Dinero.formatearConSigno(diferencia),
           _contasteEsperabas(manual),
         ),
       _ => (
           'Faltante',
           colores.malo,
-          '-${Dinero.formatear(diferencia.abs())}',
+          Dinero.formatearConSigno(diferencia),
           _contasteEsperabas(manual),
         ),
     };
