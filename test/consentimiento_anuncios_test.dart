@@ -89,7 +89,20 @@ void main() {
     expect(consentimiento.opcionesMostradas, 1);
   });
 
-  testWidgets('el boton no aparece si no se requiere', (tester) async {
+  testWidgets('una falla al abrir las opciones no rompe la pantalla',
+      (tester) async {
+    final consentimiento =
+        FakeServicioConsentimiento(requiereOpciones: true, fallaOpciones: true);
+    await consentimiento.solicitar();
+    await _montar(tester, consentimiento);
+    await tester.tap(find.text(_textoBoton));
+    await tester.pump();
+    expect(consentimiento.opcionesMostradas, 1);
+    expect(tester.takeException(), isNull);
+    expect(find.text(_textoBoton), findsOneWidget);
+  });
+
+  testWidgets('el boton no aparece si no se requiere',(tester) async {
     final consentimiento = FakeServicioConsentimiento();
     await consentimiento.solicitar();
     await _montar(tester, consentimiento);

@@ -266,7 +266,9 @@ class _VistaConteoState extends State<_VistaConteo> {
   }
 
   Future<void> _abrirPrivacidad() async {
-    await widget.consentimiento?.mostrarOpcionesPrivacidad();
+    try {
+      await widget.consentimiento?.mostrarOpcionesPrivacidad();
+    } catch (_) {}
     if (mounted) setState(() {});
   }
 

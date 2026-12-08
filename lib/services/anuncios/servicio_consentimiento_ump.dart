@@ -25,9 +25,7 @@ class ServicioConsentimientoUmp implements ServicioConsentimiento {
 
   @override
   Future<void> mostrarOpcionesPrivacidad() async {
-    final terminado = Completer<void>();
-    ConsentForm.showPrivacyOptionsForm((_) => terminado.complete());
-    await terminado.future;
+    await _esperarCallback(ConsentForm.showPrivacyOptionsForm);
     await _leerEstado();
   }
 
@@ -43,9 +41,14 @@ class ServicioConsentimientoUmp implements ServicioConsentimiento {
     return terminado.future;
   }
 
-  Future<void> _mostrarFormularioSiHaceFalta() {
+  Future<void> _mostrarFormularioSiHaceFalta() =>
+      _esperarCallback(ConsentForm.loadAndShowConsentFormIfRequired);
+
+  Future<void> _esperarCallback(
+    void Function(OnConsentFormDismissedListener) iniciar,
+  ) {
     final terminado = Completer<void>();
-    ConsentForm.loadAndShowConsentFormIfRequired((_) => terminado.complete());
+    iniciar((_) => terminado.complete());
     return terminado.future;
   }
 

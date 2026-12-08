@@ -5,8 +5,10 @@ class FakeServicioConsentimiento implements ServicioConsentimiento {
     this.permiso = true,
     this.requiereOpciones = false,
     this.falla = false,
+    this.fallaOpciones = false,
   });
 
+  final bool fallaOpciones;
   final bool permiso;
   final bool requiereOpciones;
   final bool falla;
@@ -28,5 +30,8 @@ class FakeServicioConsentimiento implements ServicioConsentimiento {
   bool get requiereOpcionesPrivacidad => _consultado && requiereOpciones;
 
   @override
-  Future<void> mostrarOpcionesPrivacidad() async => opcionesMostradas++;
+  Future<void> mostrarOpcionesPrivacidad() async {
+    opcionesMostradas++;
+    if (fallaOpciones) throw StateError('formulario');
+  }
 }
