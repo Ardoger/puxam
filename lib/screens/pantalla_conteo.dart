@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/conteo.dart';
 import '../models/denominacion.dart';
 import '../repositories/conteo_repository.dart';
+import '../services/anuncios/servicio_anuncios.dart';
 import '../state/conteo_estado.dart';
+import '../state/monetizacion_estado.dart';
 import '../theme/medidas.dart';
 import '../theme/puxam_colores.dart';
 import '../theme/tipografia.dart';
@@ -21,21 +23,31 @@ import '../widgets/tarjetas_totales.dart';
 import '../widgets/teclado_numerico.dart';
 
 class PantallaConteo extends StatelessWidget {
-  const PantallaConteo({super.key, required this.repositorio});
+  const PantallaConteo({
+    super.key,
+    required this.repositorio,
+    this.anuncios,
+    this.monetizacion,
+  });
 
   final ConteoRepository repositorio;
+  final ServicioAnuncios? anuncios;
+  final MonetizacionEstado? monetizacion;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ConteoEstado(repositorio)..cargarHistorial(),
-      child: const _VistaConteo(),
+      child: _VistaConteo(anuncios: anuncios, monetizacion: monetizacion),
     );
   }
 }
 
 class _VistaConteo extends StatefulWidget {
-  const _VistaConteo();
+  const _VistaConteo({this.anuncios, this.monetizacion});
+
+  final ServicioAnuncios? anuncios;
+  final MonetizacionEstado? monetizacion;
 
   @override
   State<_VistaConteo> createState() => _VistaConteoState();
@@ -95,7 +107,10 @@ class _VistaConteoState extends State<_VistaConteo> {
               restricciones.maxHeight * _fraccionAlturaTeclado;
           return Column(
             children: [
-              const _EspacioBanner(),
+              _EspacioBanner(
+                anuncios: widget.anuncios,
+                monetizacion: widget.monetizacion,
+              ),
               Expanded(
                 child: ListView(
                   controller: _scroll,
@@ -378,16 +393,38 @@ class _VistaConteoState extends State<_VistaConteo> {
 }
 
 class _EspacioBanner extends StatelessWidget {
-  const _EspacioBanner();
+  const _EspacioBanner({this.anuncios, this.monetizacion});
 
-  static const double alto = 50;
+  final ServicioAnuncios? anuncios;
+  final MonetizacionEstado? monetizacion;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      key: Key('espacio-banner'),
-      height: alto,
+    final monetizacion = this.monetizacion;
+    if (monetizacion == null) return _contenedor(null);
+    return ListenableBuilder(
+      listenable: monetizacion,
+      builder: (context, _) {
+        final servicio = anuncios;
+        final visible = monetizacion.anunciosVisibles &&
+            servicio != null &&
+            servicio.puedeSolicitarAnuncios;
+        return _contenedor(visible ? servicio : null);
+      },
+    );
+  }
+
+  Widget _contenedor(ServicioAnuncios? servicio) {
+    return SizedBox(
+      key: const Key('espacio-banner'),
       width: double.infinity,
+      height: servicio == null ? 0 : ServicioAnuncios.alturaReservada,
+      child: servicio == null
+          ? null
+          : LayoutBuilder(
+              builder: (context, restricciones) =>
+                  servicio.construirBanner(restricciones.maxWidth),
+            ),
     );
   }
 }
